@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PantryMargin — Home Bakery Costing & Pricing Studio</title>
+  <meta name="description" content="Private, offline-first recipe costing, true hourly wage calculator, market batch scaler, cottage food label studio, and customer quote builder for home bakers." />
+
+  <!-- Optional Google Fonts with clean system fallbacks for offline use -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (Zero external CSS/JS dependencies)
+       ========================================================================= */
+    :root {
+      --bg-cream: #FAF6F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3ECE2;
+      --ink-espresso: #2B2118;
+      --ink-cocoa: #6B5A4E;
+      --accent-terracotta: #C2592B;
+      --accent-terracotta-dark: #A64820;
+      --accent-sage: #2E6F40;
+      --accent-sage-bg: #E9F4EC;
+      --accent-amber: #B4690E;
+      --accent-amber-bg: #FDF4E3;
+      --accent-crimson: #B83232;
+      --accent-crimson-bg: #FCECEC;
+      --border-warm: #E8DFD3;
+      --border-strong: #D5C7B6;
+      --shadow-card: 0 1px 3px rgba(43, 33, 24, 0.05), 0 6px 18px rgba(43, 33, 24, 0.04);
+      --shadow-modal: 0 18px 48px rgba(43, 33, 24, 0.2);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-cream);
+      color: var(--ink-espresso);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      color: var(--ink-espresso);
+      line-height: 1.2;
+    }
+
+    p { margin: 0; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* =========================================================================
+       2. LAYOUT & HEADER
+       ========================================================================= */
+    .container {
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-terracotta);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(194, 89, 43, 0.25);
+    }
+
+    .brand-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.75rem; color: var(--ink-cocoa); margin-top: 1px; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Navigation Tabs */
+    .nav-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border-warm);
+      scrollbar-width: none;
+    }
+    .nav-strip::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-cocoa);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-tab:hover { color: var(--ink-espresso); }
+    .nav-tab.active {
+      color: var(--accent-terracotta);
+      border-bottom-color: var(--accent-terracotta);
+    }
+
+    /* =========================================================================
+       3. BUTTONS, BADGES, INPUTS & CARDS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-card);
+      color: var(--ink-espresso);
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-terracotta-dark); border-color: var(--accent-terracotta-dark); }
+
+    .btn-sage {
+      background: var(--accent-sage);
+      border-color: var(--accent-sage);
+      color: #fff;
+    }
+    .btn-sage:hover { background: #245A33; border-color: #245A33; }
+
+    .btn-pro-unlocked {
+      background: var(--accent-sage-bg);
+      border-color: rgba(46, 111, 64, 0.35);
+      color: var(--accent-sage);
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .btn-pro-unlocked:hover { background: #DCEEE1; }
+
+    .btn-danger {
+      color: var(--accent-crimson);
+      border-color: rgba(184, 50, 50, 0.3);
+      background: #fff;
+    }
+    .btn-danger:hover { background: var(--accent-crimson-bg); }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; }
+    .btn-lg { padding: 11px 18px; font-size: 0.92rem; border-radius: var(--radius-md); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-subtle);
+      color: var(--ink-cocoa);
+    }
+    .pill-sage { background: var(--accent-sage-bg); color: var(--accent-sage); border-color: rgba(46,111,64,0.3); }
+    .pill-amber { background: var(--accent-amber-bg); color: var(--accent-amber); border-color: rgba(180,105,14,0.35); }
+    .pill-crimson { background: var(--accent-crimson-bg); color: var(--accent-crimson); border-color: rgba(184,50,50,0.3); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-cocoa);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      font-size: 0.875rem;
+      color: var(--ink-espresso);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px rgba(194, 89, 43, 0.14);
+    }
+    .input-subtle { background: var(--bg-cream); }
+
+    /* =========================================================================
+       4. GRIDS & WORKSPACE
+       ========================================================================= */
+    main.workspace { flex: 1; padding: 22px 0 40px; }
+
+    .grid-2-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .grid-2-col { grid-template-columns: 1.15fr 0.85fr; }
+      .grid-2-col.left-narrow { grid-template-columns: 0.88fr 1.12fr; }
+    }
+
+    .grid-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-label { font-size: 0.74rem; font-weight: 600; color: var(--ink-cocoa); }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+
+    .recipe-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    /* Reality Check Hero Card */
+    .reality-card {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1.5px solid var(--border-warm);
+      margin-bottom: 16px;
+    }
+    .reality-card.status-crimson { background: var(--accent-crimson-bg); border-color: rgba(184,50,50,0.35); color: #751C1C; }
+    .reality-card.status-amber { background: var(--accent-amber-bg); border-color: rgba(180,105,14,0.45); color: #7A4407; }
+    .reality-card.status-sage { background: var(--accent-sage-bg); border-color: rgba(46,111,64,0.35); color: #1B4A28; }
+
+    .wage-big { font-size: 2.35rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+
+    /* Stacked Cost Bar */
+    .stacked-bar {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-subtle);
+      margin: 10px 0 12px;
+    }
+    .bar-seg { height: 100%; transition: width 0.25s ease; }
+
+    /* Pricing Tier Cards */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .tier-card {
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--bg-cream);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tier-card.featured {
+      background: #fff;
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 2px 10px rgba(194, 89, 43, 0.1);
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    table.data-table th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-cocoa);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-warm);
+      font-weight: 700;
+    }
+    table.data-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #F1EAE0;
+      vertical-align: middle;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    /* Legal & Allergen Notice Box */
+    .legal-box {
+      background: var(--accent-amber-bg);
+      border: 1.5px solid rgba(180, 105, 14, 0.5);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      color: #6E3E06;
+    }
+
+    /* Label Preview Card */
+    .label-card {
+      background: #fff;
+      border: 1.5px solid #2B2118;
+      border-radius: 6px;
+      padding: 16px;
+      color: #1A1410;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 230px;
+    }
+
+    /* Backup Reminder Strip */
+    .reminder-strip {
+      background: var(--accent-amber-bg);
+      border-bottom: 1px solid rgba(180, 105, 14, 0.35);
+      padding: 8px 0;
+      font-size: 0.8rem;
+      color: #7A4407;
+    }
+
+    /* =========================================================================
+       5. MODALS & TOASTS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(43, 33, 24, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-panel {
+      background: #fff;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-modal);
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    #toast-root {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--ink-espresso);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-modal);
+      animation: toastIn 0.2s ease;
+    }
+    .toast.success { background: var(--accent-sage); }
+    .toast.error { background: var(--accent-crimson); }
+    .toast.warn { background: var(--accent-amber); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    footer.app-footer {
+      border-top: 1px solid var(--border-warm);
+      background: rgba(255,255,255,0.78);
+      padding: 16px 0;
+      font-size: 0.78rem;
+      color: var(--ink-cocoa);
+    }
+
+    /* =========================================================================
+       6. PRINT STYLESHEET (6-up Labels, Shopping Lists & Branded Quotes)
+       ========================================================================= */
+    #print-stage { display: none; }
+
+    @media print {
+      @page { margin: 0.4in; }
+      body { background: #fff !important; color: #000 !important; }
+      #app-shell, #modal-root, #toast-root { display: none !important; }
+      #print-stage { display: block !important; width: 100% !important; }
+
+      .print-labels-grid-6 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.2in;
+        width: 100%;
+      }
+      .print-label-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        min-height: 2.95in;
+      }
+      .print-doc {
+        font-family: var(--font-sans);
+        color: #111;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell">
+    <header class="app-header">
+      <div class="container">
+        <div class="header-top">
+          <!-- Brand -->
+          <div class="brand-wrap">
+            <div class="brand-logo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 15c0-4.4 3.6-8 8-8s8 3.6 8 8v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2z"/>
+                <path d="M9 11l1.5 2M13 10.5l1.5 2M7 15h10"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="brand-title">PantryMargin</h1>
+              <div class="brand-sub">Home Bakery Costing & Pricing Studio</div>
+            </div>
+          </div>
+
+          <!-- Global Utilities -->
+          <div class="header-actions">
+            <select id="currency-select" class="select" style="width:auto; padding:7px 10px; font-size:0.8rem; font-weight:600;" aria-label="Currency">
+              <option value="$">$ USD</option>
+              <option value="NZ$">NZ$ NZD</option>
+              <option value="A$">A$ AUD</option>
+              <option value="£">£ GBP</option>
+              <option value="€">€ EUR</option>
+            </select>
+
+            <button id="btn-backup" class="btn" title="Download or restore your private bakery data">
+              💾 Backup / Restore
+            </button>
+
+            <button id="btn-help" class="btn" title="How-To, Privacy, Legal & Support">
+              ❓ Help & Legal
+            </button>
+
+            <button id="btn-upgrade" class="btn btn-primary">
+              Upgrade to Pro — $19
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Core Navigation Tabs -->
+        <nav class="nav-strip" aria-label="Main Tabs">
+          <button class="nav-tab" data-tab="recipes">🍰 Recipe Coster</button>
+          <button class="nav-tab" data-tab="pantry">🧈 Master Pantry</button>
+          <button class="nav-tab" data-tab="scaler">🛒 Batch Scaler</button>
+          <button class="nav-tab" data-tab="labels">🏷️ Label Studio</button>
+          <button class="nav-tab" data-tab="quotes">🧾 Quote & Invoice</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Gentle 7-Day Backup Reminder Strip -->
+    <div id="backup-reminder-bar" class="reminder-strip" style="display:none;">
+      <div class="container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <span>💡 <strong>Friendly reminder:</strong> Your bakery data is stored privately in this browser. It's been over 7 days since your last backup.</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" onclick="downloadBackupNow()">⬇ Download Backup (.json)</button>
+          <button class="btn btn-sm" onclick="dismissBackupReminder()">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Workspace -->
+    <main class="workspace">
+      <div class="container" id="workspace-root"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <strong style="color:var(--ink-espresso); font-family:var(--font-display);">PantryMargin</strong> · 100% private, offline-first browser studio. No logins or monthly subscriptions.
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="openBackupModal()">Backup / Restore</button>
+          <button class="btn btn-sm" onclick="openHelpModal()">Help & Legal</button>
+          <a href="mailto:pantrymarginhelp@gmail.com" class="btn btn-sm">Support</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== PRINT-ONLY STAGE ==================== -->
+  <div id="print-stage"></div>
+
+  <!-- ==================== MODAL & TOAST ROOTS ==================== -->
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /***************************************************************************
+     * 1. LIVE PRODUCTION CONFIGURATION (Polar.sh Wired)
+     ***************************************************************************/
+    const APP_CONFIG = {
+      appName: "PantryMargin",
+      priceDisplay: "$19",
+      checkoutUrl: "https://buy.polar.sh/polar_cl_DaAsmdwkeIY6IFTaDN60MiProHn6FJubvepag10rg0R",
+      polarOrganizationId: "100b92e8-1535-4e6e-9068-fd0f31dec755",
+      polarValidateEndpoint: "https://api.polar.sh/v1/customer-portal/license-keys/validate",
+      supportEmail: "pantrymarginhelp@gmail.com",
+      enableDemoKey: false,
+      freeRecipeLimit: 3,
+      freePantryLimit: 20
+    };
+
+    const STORAGE_KEY = "pantrymargin_prod_v1_state";
+    const LICENSE_KEY_STORAGE = "pantrymargin_prod_v1_license";
+
+    const BIG_9_ALLERGENS = [
+      "Milk", "Eggs", "Wheat", "Soy", "Peanuts", "Tree Nuts", "Sesame", "Fish", "Shellfish"
+    ];
+
+    const UNITS_LIST = ["g", "kg", "oz", "lb", "ml", "L", "cup", "tbsp", "tsp", "each"];
+
+    // Smart baking-density table (grams per 1 US cup = 240ml)
+    const DENSITY_GRAMS_PER_CUP = {
+      flour: 120,
+      granulated_sugar: 200,
+      brown_sugar: 213,
+      butter: 227,
+      liquid: 240,
+      cocoa: 85,
+      honey: 340,
+      choc_chips: 170,
+      oats: 90,
+      powdered_sugar: 120,
+      oil: 218,
+      cream_cheese: 230,
+      salt: 288,
+      baking_soda: 220
+    };
+
+    const REGIONAL_DISCLAIMERS = {
+      us_standard: {
+        label: "US Cottage Food Standard",
+        text: "Made in a home kitchen that is not subject to state inspection."
+      },
+      us_texas: {
+        label: "Texas Cottage Food",
+        text: "This food is made in a home kitchen and is not inspected by the Department of State Health Services or a local health department."
+      },
+      us_california: {
+        label: "California Cottage Food",
+        text: "Made in a Home Kitchen. Registration/Permit #__________ (County of __________)."
+      },
+      nz_home: {
+        label: "NZ Home-Baking Consumer Info",
+        text: "Home-baked food sold direct to consumers in New Zealand. Please check allergen declarations carefully before consuming."
+      },
+      custom: {
+        label: "Custom Disclaimer",
+        text: ""
+      }
+    };
+
+    /***************************************************************************
+     * 2. SMART UNIT & BAKING-DENSITY CONVERSION ENGINE
+     ***************************************************************************/
+    const WEIGHT_TO_G = { g: 1, kg: 1000, oz: 28.3495, lb: 453.592 };
+    const VOL_TO_ML = { ml: 1, L: 1000, tsp: 4.92892, tbsp: 14.7868, cup: 240 };
+
+    function getDensityGramsPerCup(pItem) {
+      if (pItem && pItem.densityType && DENSITY_GRAMS_PER_CUP[pItem.densityType]) {
+        return DENSITY_GRAMS_PER_CUP[pItem.densityType];
+      }
+      const n = (pItem?.name || "").toLowerCase();
+      if (n.includes("powdered") || n.includes("icing")) return 120;
+      if (n.includes("brown sugar")) return 213;
+      if (n.includes("sugar")) return 200;
+      if (n.includes("flour")) return 120;
+      if (n.includes("butter")) return 227;
+      if (n.includes("cocoa")) return 85;
+      if (n.includes("honey") || n.includes("syrup")) return 340;
+      if (n.includes("chocolate") || n.includes("chips")) return 170;
+      if (n.includes("oat")) return 90;
+      if (n.includes("oil")) return 218;
+      if (n.includes("cream cheese") || n.includes("sour cream")) return 230;
+      if (n.includes("salt")) return 288;
+      if (n.includes("baking soda") || n.includes("baking powder")) return 220;
+      return 240;
+    }
+
+    function convertToPantryUnits(qty, recipeUnit, pItem) {
+      const amount = Math.max(0, parseFloat(qty) || 0);
+      if (!pItem || amount <= 0) return { pantryUnits: 0, grams: 0 };
+
+      const pUnit = pItem.unit;
+      const rW = recipeUnit in WEIGHT_TO_G;
+      const pW = pUnit in WEIGHT_TO_G;
+      const rV = recipeUnit in VOL_TO_ML;
+      const pV = pUnit in VOL_TO_ML;
+      const gPerCup = getDensityGramsPerCup(pItem);
+
+      if (recipeUnit === pUnit) {
+        let grams = 0;
+        if (rW) grams = amount * WEIGHT_TO_G[recipeUnit];
+        else if (rV) grams = (amount * VOL_TO_ML[recipeUnit] / 240) * gPerCup;
+        else if (recipeUnit === "each") {
+          grams = pItem.itemType === "packaging" ? 0 : (pItem.name.toLowerCase().includes("egg") ? amount * 50 : amount * 35);
+        }
+        return { pantryUnits: amount, grams };
+      }
+
+      if (rW && pW) {
+        const g = amount * WEIGHT_TO_G[recipeUnit];
+        return { pantryUnits: g / WEIGHT_TO_G[pUnit], grams: g };
+      }
+      if (rV && pV) {
+        const ml = amount * VOL_TO_ML[recipeUnit];
+        const g = (ml / 240) * gPerCup;
+        return { pantryUnits: ml / VOL_TO_ML[pUnit], grams: g };
+      }
+      if (rV && pW) {
+        const ml = amount * VOL_TO_ML[recipeUnit];
+        const g = (ml / 240) * gPerCup;
+        return { pantryUnits: g / WEIGHT_TO_G[pUnit], grams: g };
+      }
+      if (rW && pV) {
+        const g = amount * WEIGHT_TO_G[recipeUnit];
+        const ml = (g / gPerCup) * 240;
+        return { pantryUnits: ml / VOL_TO_ML[pUnit], grams: g };
+      }
+
+      const g = pItem.itemType === "packaging" ? 0 : amount * 50;
+      return { pantryUnits: amount, grams: g };
+    }
+
+    function getPantryUnitCost(pItem) {
+      if (!pItem) return 0;
+      const size = parseFloat(pItem.packSize) || 0;
+      if (size <= 0) return 0;
+      return (parseFloat(pItem.price) || 0) / size;
+    }
+
+    /***************************************************************************
+     * 3. STARTER DATASET (16 Pantry Items, 3 Starter Recipes)
+     ***************************************************************************/
+    function createDefaultState() {
+      const today = new Date().toISOString().split("T")[0];
+      const plus14 = new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0];
+
+      return {
+        activeTab: "recipes",
+        selectedRecipeId: "rec_cookies",
+        currencySymbol: "$",
+        lastBackupAt: null,
+        hasEdited: false,
+        backupReminderDismissedAt: null,
+        business: {
+          name: "Hearth & Honey Home Bakery",
+          contact: "hello@hearthandhoney.co · (555) 234-5678",
+          address: "Taupō, New Zealand"
+        },
+        pantry: [
+          { id: "p_ap_flour", name: "All-Purpose Flour", itemType: "edible", price: 4.50, packSize: 2, unit: "kg", densityType: "flour", allergens: ["Wheat"] },
+          { id: "p_butter", name: "Unsalted Butter", itemType: "edible", price: 6.20, packSize: 454, unit: "g", densityType: "butter", allergens: ["Milk"] },
+          { id: "p_sugar", name: "Granulated Sugar", itemType: "edible", price: 3.80, packSize: 1.8, unit: "kg", densityType: "granulated_sugar", allergens: [] },
+          { id: "p_brown_sugar", name: "Brown Sugar", itemType: "edible", price: 3.50, packSize: 907, unit: "g", densityType: "brown_sugar", allergens: [] },
+          { id: "p_eggs", name: "Free-Range Eggs", itemType: "edible", price: 6.50, packSize: 12, unit: "each", densityType: "liquid", allergens: ["Eggs"] },
+          { id: "p_choc_chips", name: "Dark Chocolate Chips", itemType: "edible", price: 5.50, packSize: 340, unit: "g", densityType: "choc_chips", allergens: ["Soy", "Milk"] },
+          { id: "p_vanilla", name: "Vanilla Extract", itemType: "edible", price: 12.00, packSize: 118, unit: "ml", densityType: "liquid", allergens: [] },
+          { id: "p_milk", name: "Whole Milk", itemType: "edible", price: 3.90, packSize: 2, unit: "L", densityType: "liquid", allergens: ["Milk"] },
+          { id: "p_baking_soda", name: "Baking Soda", itemType: "edible", price: 2.00, packSize: 454, unit: "g", densityType: "baking_soda", allergens: [] },
+          { id: "p_salt", name: "Fine Sea Salt", itemType: "edible", price: 3.40, packSize: 500, unit: "g", densityType: "salt", allergens: [] },
+          { id: "p_bread_flour", name: "Bread Flour", itemType: "edible", price: 6.00, packSize: 2, unit: "kg", densityType: "flour", allergens: ["Wheat"] },
+          { id: "p_powdered", name: "Powdered Sugar", itemType: "edible", price: 3.40, packSize: 907, unit: "g", densityType: "powdered_sugar", allergens: [] },
+          { id: "p_heavy_cream", name: "Heavy Cream", itemType: "edible", price: 5.20, packSize: 500, unit: "ml", densityType: "liquid", allergens: ["Milk"] },
+          { id: "p_cookie_box", name: "Bakery Cookie Boxes", itemType: "packaging", price: 18.00, packSize: 25, unit: "each", densityType: "liquid", allergens: [] },
+          { id: "p_liners", name: "Cupcake Liners", itemType: "packaging", price: 8.50, packSize: 100, unit: "each", densityType: "liquid", allergens: [] },
+          { id: "p_stickers", name: "Custom Logo Stickers", itemType: "packaging", price: 15.00, packSize: 100, unit: "each", densityType: "liquid", allergens: [] }
+        ],
+        recipes: [
+          {
+            id: "rec_cookies",
+            name: "Brown Butter Chocolate Chip Cookies",
+            yieldQty: 24,
+            yieldUnit: "cookies",
+            laborHours: 1.75,
+            desiredHourlyWage: 28,
+            overheadPct: 12,
+            useCardFees: true,
+            cardFeePct: 2.9,
+            cardFeeFixed: 0.30,
+            sellingPrice: 3.00,
+            ingredients: [
+              { pantryId: "p_butter", qty: 1, unit: "cup" },
+              { pantryId: "p_ap_flour", qty: 2.25, unit: "cup" },
+              { pantryId: "p_brown_sugar", qty: 1, unit: "cup" },
+              { pantryId: "p_sugar", qty: 0.5, unit: "cup" },
+              { pantryId: "p_eggs", qty: 2, unit: "each" },
+              { pantryId: "p_vanilla", qty: 2, unit: "tsp" },
+              { pantryId: "p_choc_chips", qty: 2, unit: "cup" },
+              { pantryId: "p_baking_soda", qty: 1, unit: "tsp" },
+              { pantryId: "p_salt", qty: 1, unit: "tsp" }
+            ],
+            packaging: [
+              { pantryId: "p_cookie_box", qty: 4, unit: "each" },
+              { pantryId: "p_stickers", qty: 4, unit: "each" }
+            ]
+          },
+          {
+            id: "rec_cupcakes",
+            name: "Classic Vanilla Bean Cupcakes",
+            yieldQty: 12,
+            yieldUnit: "cupcakes",
+            laborHours: 1.5,
+            desiredHourlyWage: 28,
+            overheadPct: 10,
+            useCardFees: true,
+            cardFeePct: 2.9,
+            cardFeeFixed: 0.30,
+            sellingPrice: 4.50,
+            ingredients: [
+              { pantryId: "p_ap_flour", qty: 1.5, unit: "cup" },
+              { pantryId: "p_butter", qty: 1.5, unit: "cup" },
+              { pantryId: "p_sugar", qty: 0.75, unit: "cup" },
+              { pantryId: "p_powdered", qty: 3, unit: "cup" },
+              { pantryId: "p_eggs", qty: 2, unit: "each" },
+              { pantryId: "p_milk", qty: 0.5, unit: "cup" },
+              { pantryId: "p_heavy_cream", qty: 3, unit: "tbsp" },
+              { pantryId: "p_vanilla", qty: 1, unit: "tbsp" }
+            ],
+            packaging: [
+              { pantryId: "p_liners", qty: 12, unit: "each" },
+              { pantryId: "p_cookie_box", qty: 1, unit: "each" },
+              { pantryId: "p_stickers", qty: 1, unit: "each" }
+            ]
+          },
+          {
+            id: "rec_sourdough",
+            name: "Artisan Country Sourdough Loaf",
+            yieldQty: 2,
+            yieldUnit: "loaves",
+            laborHours: 0.85,
+            desiredHourlyWage: 28,
+            overheadPct: 15,
+            useCardFees: true,
+            cardFeePct: 2.9,
+            cardFeeFixed: 0.30,
+            sellingPrice: 12.00,
+            ingredients: [
+              { pantryId: "p_bread_flour", qty: 1000, unit: "g" },
+              { pantryId: "p_salt", qty: 20, unit: "g" }
+            ],
+            packaging: [
+              { pantryId: "p_cookie_box", qty: 2, unit: "each" },
+              { pantryId: "p_stickers", qty: 2, unit: "each" }
+            ]
+          }
+        ],
+        scalerPlan: [
+          { recipeId: "rec_cookies", mode: "yield", value: 48 }
+        ],
+        labelCfg: {
+          recipeId: "rec_cookies",
+          packageCount: 6,
+          disclaimerPreset: "us_standard",
+          customDisclaimer: "",
+          verifiedAllergens: false
+        },
+        quote: {
+          docType: "Quote",
+          quoteNum: "Q-2027-024",
+          customerName: "Emma & Liam Carter",
+          eventDate: plus14,
+          deliveryNotes: "Local Pickup — Saturday 10:00 AM",
+          useTax: false,
+          taxPct: 15,
+          depositPct: 50,
+          terms: "A 50% non-refundable deposit secures your date. Remaining balance is due 48 hours before pickup. Please notify us of any allergies before confirming.",
+          items: [
+            { id: "qi_1", description: "Classic Vanilla Bean Cupcakes", qty: 24, unitPrice: 4.50 },
+            { id: "qi_2", description: "Brown Butter Chocolate Chip Cookies", qty: 24, unitPrice: 3.00 },
+            { id: "qi_3", description: "Custom Fondant Topper", qty: 1, unitPrice: 18.00 }
+          ]
+        }
+      };
+    }
+
+    /***************************************************************************
+     * 4. STATE & LICENSE PERSISTENCE
+     ***************************************************************************/
+    let state = loadState();
+    let license = loadLicense();
+    let pantryFilter = "all";
+    let pantrySearch = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.pantry) || !Array.isArray(parsed.recipes)) {
+          return createDefaultState();
+        }
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          business: { ...def.business, ...(parsed.business || {}) },
+          labelCfg: { ...def.labelCfg, ...(parsed.labelCfg || {}) },
+          quote: { ...def.quote, ...(parsed.quote || {}) }
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState(markEdited = true) {
+      if (markEdited) state.hasEdited = true;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Browser storage is full or restricted.", "error");
+      }
+    }
+
+    function loadLicense() {
+      try {
+        const raw = localStorage.getItem(LICENSE_KEY_STORAGE);
+        if (!raw) return { key: "", displayKey: "", validatedAt: null, status: "none" };
+        const parsed = JSON.parse(raw);
+        return {
+          key: parsed.key || "",
+          displayKey: parsed.displayKey || "",
+          validatedAt: parsed.validatedAt || null,
+          status: parsed.status || "none"
+        };
+      } catch (e) {
+        return { key: "", displayKey: "", validatedAt: null, status: "none" };
+      }
+    }
+
+    function saveLicense(obj) {
+      license = obj;
+      try {
+        localStorage.setItem(LICENSE_KEY_STORAGE, JSON.stringify(license));
+      } catch (e) {}
+    }
+
+    function isPro() {
+      return !!(license && license.status === "granted" && license.key);
+    }
+
+    function fmtMoney(val) {
+      const sym = state.currencySymbol || "$";
+      const n = Number.isFinite(Number(val)) ? Number(val) : 0;
+      const abs = Math.abs(n).toFixed(2);
+      return n < 0 ? `-${sym}${abs}` : `${sym}${abs}`;
+    }
+
+    function esc(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /***************************************************************************
+     * 5. LIVE POLAR.SH LICENSE KEY VERIFICATION (PRODUCTION MODE)
+     ***************************************************************************/
+    async function validatePolarLicense(rawKey, isBackground = false) {
+      const trimmedKey = (rawKey || "").trim();
+      if (!trimmedKey) {
+        return { ok: false, message: "Please enter your Polar.sh license key." };
+      }
+
+      try {
+        const response = await fetch(APP_CONFIG.polarValidateEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            key: trimmedKey,
+            organization_id: APP_CONFIG.polarOrganizationId
+          })
+        });
+
+        if (response.status === 200) {
+          const data = await response.json();
+          const orgMatches = !data.organization_id || data.organization_id === APP_CONFIG.polarOrganizationId;
+          if (data && data.status === "granted" && orgMatches) {
+            saveLicense({
+              key: trimmedKey,
+              displayKey: data.display_key || trimmedKey,
+              validatedAt: Date.now(),
+              status: "granted"
+            });
+            return {
+              ok: true,
+              message: "🎉 Lifetime Pro unlocked! Welcome to PantryMargin Pro."
+            };
+          }
+          if (isBackground) {
+            saveLicense({ key: "", displayKey: "", validatedAt: null, status: "none" });
+          }
+          return {
+            ok: false,
+            revoked: true,
+            message: `License key is not active. Please check your Polar receipt or email ${APP_CONFIG.supportEmail}.`
+          };
+        }
+
+        if (response.status === 404) {
+          if (isBackground) {
+            saveLicense({ key: "", displayKey: "", validatedAt: null, status: "none" });
+          }
+          return {
+            ok: false,
+            revoked: true,
+            message: `License key not found, expired, or revoked. Double-check for typos or email ${APP_CONFIG.supportEmail}.`
+          };
+        }
+
+        if (response.status === 400 || response.status === 422) {
+          let detail = "Invalid license key format.";
+          try {
+            const errJson = await response.json();
+            if (errJson && errJson.detail) {
+              detail = typeof errJson.detail === "string"
+                ? errJson.detail
+                : (Array.isArray(errJson.detail) && errJson.detail[0]?.msg ? errJson.detail[0].msg : detail);
+            }
+          } catch (e) {}
+          return { ok: false, message: `Validation error: ${detail}` };
+        }
+
+        return {
+          ok: false,
+          message: `Polar's license server returned status ${response.status}. Please try again shortly.`
+        };
+      } catch (err) {
+        // Network error / offline: NEVER revoke an already-activated key
+        return {
+          ok: false,
+          offline: true,
+          message: "Could not reach Polar's license server. Please check your internet connection and try again."
+        };
+      }
+    }
+
+    async function runOfflineSafeBackgroundCheck() {
+      if (!isPro() || !navigator.onLine) return;
+      const sevenDaysMs = 7 * 86400000;
+      if (license.validatedAt && (Date.now() - license.validatedAt) < sevenDaysMs) return;
+
+      const res = await validatePolarLicense(license.key, true);
+      if (res.revoked) {
+        renderApp();
+        showToast("Your license key was revoked or refunded. Switched back to Free Plan.", "warn");
+      }
+    }
+
+    /***************************************************************************
+     * 6. RECIPE COSTING & REALITY CHECK MATH (Edge-Case Safe)
+     ***************************************************************************/
+    function computeRecipe(rec) {
+      let ingCost = 0;
+      let pkgCost = 0;
+      let totalEdibleGrams = 0;
+      const allergenSet = new Set();
+      const edibleWeightMap = {};
+
+      const ingLines = (rec.ingredients || []).map(line => {
+        const pItem = state.pantry.find(p => p.id === line.pantryId);
+        if (!pItem) return { ...line, pItem: null, cost: 0, grams: 0 };
+        const conv = convertToPantryUnits(line.qty, line.unit, pItem);
+        const cost = conv.pantryUnits * getPantryUnitCost(pItem);
+        ingCost += cost;
+        totalEdibleGrams += conv.grams;
+        edibleWeightMap[pItem.name] = (edibleWeightMap[pItem.name] || 0) + conv.grams;
+        (pItem.allergens || []).forEach(a => allergenSet.add(a));
+        return { ...line, pItem, cost, grams: conv.grams };
+      });
+
+      const pkgLines = (rec.packaging || []).map(line => {
+        const pItem = state.pantry.find(p => p.id === line.pantryId);
+        if (!pItem) return { ...line, pItem: null, cost: 0 };
+        const conv = convertToPantryUnits(line.qty, line.unit, pItem);
+        const cost = conv.pantryUnits * getPantryUnitCost(pItem);
+        pkgCost += cost;
+        return { ...line, pItem, cost };
+      });
+
+      const yieldQty = Math.max(1, parseFloat(rec.yieldQty) || 1);
+      const laborHours = Math.max(0, parseFloat(rec.laborHours) || 0);
+      const desiredWage = Math.max(0, parseFloat(rec.desiredHourlyWage) || 0);
+      const laborCost = laborHours * desiredWage;
+
+      const directCogs = ingCost + pkgCost;
+      const overheadPct = Math.max(0, parseFloat(rec.overheadPct) || 0);
+      const overheadCost = directCogs * (overheadPct / 100);
+
+      const sellingPrice = Math.max(0, parseFloat(rec.sellingPrice) || 0);
+      const batchRevenue = sellingPrice * yieldQty;
+
+      let cardFeeCost = 0;
+      if (rec.useCardFees && batchRevenue > 0) {
+        const feePct = Math.max(0, parseFloat(rec.cardFeePct) || 0);
+        const feeFix = Math.max(0, parseFloat(rec.cardFeeFixed) || 0);
+        cardFeeCost = batchRevenue * (feePct / 100) + feeFix;
+      }
+
+      const overheadAndFees = overheadCost + cardFeeCost;
+      const totalBatchCost = ingCost + pkgCost + laborCost + overheadAndFees;
+      const cogsPerItem = directCogs / yieldQty;
+      const fullCostPerItem = totalBatchCost / yieldQty;
+
+      const netProfitBatch = batchRevenue - totalBatchCost;
+      const netProfitItem = netProfitBatch / yieldQty;
+
+      // True Effective Hourly Wage = (Selling Price * Yield - Direct Ingredients - Packaging - Overhead - Payment Fees) / Total Hours
+      const cashForBaker = batchRevenue - ingCost - pkgCost - overheadAndFees;
+      const effectiveHourlyWage = laborHours > 0 ? (cashForBaker / laborHours) : 0;
+
+      // 3 one-click tier prices: Wholesale (2x COGS), Retail (3x COGS), Boutique (4x COGS)
+      const tierWholesale = cogsPerItem * 2;
+      const tierRetail = cogsPerItem * 3;
+      const tierBoutique = cogsPerItem * 4;
+
+      const sortedEdible = Object.entries(edibleWeightMap)
+        .sort((a, b) => b[1] - a[1])
+        .map(([name]) => name);
+
+      return {
+        ingLines,
+        pkgLines,
+        ingCost,
+        pkgCost,
+        directCogs,
+        overheadCost,
+        cardFeeCost,
+        overheadAndFees,
+        laborHours,
+        desiredWage,
+        laborCost,
+        totalBatchCost,
+        cogsPerItem,
+        fullCostPerItem,
+        yieldQty,
+        sellingPrice,
+        batchRevenue,
+        netProfitBatch,
+        netProfitItem,
+        cashForBaker,
+        effectiveHourlyWage,
+        tierWholesale,
+        tierRetail,
+        tierBoutique,
+        totalEdibleGrams,
+        unitGrams: totalEdibleGrams / yieldQty,
+        allergens: Array.from(allergenSet),
+        sortedEdible
+      };
+    }
+
+    /***************************************************************************
+     * 7. TOASTS & CLIPBOARD (iFrame-safe execCommand)
+     ***************************************************************************/
+    function showToast(msg, type = "info") {
+      const root = document.getElementById("toast-root");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s";
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    function copyText(text, successMsg = "Copied to clipboard!") {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) showToast(successMsg, "success");
+        else showToast("Could not copy automatically.", "warn");
+      } catch (e) {
+        showToast("Clipboard copy blocked by browser.", "error");
+      }
+    }
+
+    /***************************************************************************
+     * 8. HEADER CHROME & TAB ROUTER
+     ***************************************************************************/
+    function renderChrome() {
+      const curSel = document.getElementById("currency-select");
+      if (curSel.value !== state.currencySymbol) curSel.value = state.currencySymbol;
+
+      const upgBtn = document.getElementById("btn-upgrade");
+      if (isPro()) {
+        upgBtn.className = "btn btn-pro-unlocked";
+        upgBtn.textContent = "PRO UNLOCKED ✓";
+      } else {
+        upgBtn.className = "btn btn-primary";
+        upgBtn.textContent = `Upgrade to Pro — ${APP_CONFIG.priceDisplay}`;
+      }
+
+      // 7-day backup reminder
+      const remBar = document.getElementById("backup-reminder-bar");
+      const sevenDaysMs = 7 * 86400000;
+      const needsBackup = state.hasEdited && (!state.lastBackupAt || (Date.now() - state.lastBackupAt > sevenDaysMs));
+      const recentlyDismissed = state.backupReminderDismissedAt && (Date.now() - state.backupReminderDismissedAt < 86400000);
+      remBar.style.display = (needsBackup && !recentlyDismissed) ? "block" : "none";
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+    }
+
+    function renderApp() {
+      renderChrome();
+      const root = document.getElementById("workspace-root");
+      if (state.activeTab === "recipes") renderRecipesTab(root);
+      else if (state.activeTab === "pantry") renderPantryTab(root);
+      else if (state.activeTab === "scaler") renderScalerTab(root);
+      else if (state.activeTab === "labels") renderLabelsTab(root);
+      else if (state.activeTab === "quotes") renderQuotesTab(root);
+    }
+
+    /***************************************************************************
+     * 9. TAB 1: RECIPE COSTER & PRICING STUDIO
+     ***************************************************************************/
+    function renderRecipesTab(root) {
+      if (!state.recipes.length) state.selectedRecipeId = null;
+      else if (!state.recipes.some(r => r.id === state.selectedRecipeId)) state.selectedRecipeId = state.recipes[0].id;
+
+      const rec = state.recipes.find(r => r.id === state.selectedRecipeId);
+      const ediblePantry = state.pantry.filter(p => p.itemType === "edible");
+      const pkgPantry = state.pantry.filter(p => p.itemType === "packaging");
+
+      const topBar = `
+        <div class="recipe-bar">
+          <select class="select" style="max-width:320px; font-weight:600;" onchange="selectRecipe(this.value)" aria-label="Select Recipe">
+            ${state.recipes.map(r => `<option value="${r.id}" ${r.id === state.selectedRecipeId ? 'selected' : ''}>${esc(r.name)} (${r.yieldQty} ${esc(r.yieldUnit)})</option>`).join("")}
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="createNewRecipe()">+ New Recipe</button>
+          ${rec ? `<button class="btn btn-sm" onclick="duplicateRecipe()">Duplicate</button>` : ""}
+          ${rec ? `<button class="btn btn-danger btn-sm" onclick="deleteRecipe()">Delete</button>` : ""}
+          ${!isPro() ? `<span class="pill" style="margin-left:auto;">${state.recipes.length} / ${APP_CONFIG.freeRecipeLimit} Free Recipes</span>` : ""}
+        </div>
+      `;
+
+      if (!rec) {
+        root.innerHTML = `${topBar}<div class="card" style="text-align:center; padding:40px;"><p style="color:var(--ink-cocoa); margin-bottom:14px;">No recipes yet. Add your first recipe to start costing!</p><button class="btn btn-primary" onclick="createNewRecipe()">+ New Recipe</button></div>`;
+        return;
+      }
+
+      const m = computeRecipe(rec);
+
+      // Reality Check color coding: Crimson (<$15/hr), Amber ($15–$24.99/hr), Sage Green ($25+/hr)
+      let statusClass = "status-sage";
+      let statusLabel = "Healthy Bakery Wage ($25+/hr)";
+      if (m.laborHours <= 0) {
+        statusClass = "status-amber";
+        statusLabel = "Enter Labor Hours";
+      } else if (m.effectiveHourlyWage < 15) {
+        statusClass = "status-crimson";
+        statusLabel = "Below $15/hr — Raise Price";
+      } else if (m.effectiveHourlyWage < 25) {
+        statusClass = "status-amber";
+        statusLabel = "Tight Margin ($15–$24.99/hr)";
+      }
+
+      const barTotal = Math.max(m.batchRevenue, m.totalBatchCost, 0.01);
+      const pIng = (m.ingCost / barTotal) * 100;
+      const pPkg = (m.pkgCost / barTotal) * 100;
+      const pLab = (m.laborCost / barTotal) * 100;
+      const pOvh = (m.overheadAndFees / barTotal) * 100;
+      const pProf = Math.max(0, (m.netProfitBatch / barTotal) * 100);
+
+      const ingRows = m.ingLines.map((line, idx) => `
+        <tr>
+          <td style="min-width:165px;">
+            <select class="select" onchange="updateRecRow('ingredients', ${idx}, 'pantryId', this.value)">
+              ${ediblePantry.map(p => `<option value="${p.id}" ${p.id === line.pantryId ? 'selected' : ''}>${esc(p.name)}</option>`).join("")}
+            </select>
+          </td>
+          <td style="width:82px;">
+            <input type="number" step="any" min="0" class="input mono" style="text-align:right;" value="${line.qty}" oninput="updateRecRow('ingredients', ${idx}, 'qty', this.value)" />
+          </td>
+          <td style="width:86px;">
+            <select class="select mono" onchange="updateRecRow('ingredients', ${idx}, 'unit', this.value)">
+              ${UNITS_LIST.map(u => `<option value="${u}" ${u === line.unit ? 'selected' : ''}>${u}</option>`).join("")}
+            </select>
+          </td>
+          <td class="mono" style="text-align:right; font-weight:600; white-space:nowrap;">${fmtMoney(line.cost)}</td>
+          <td style="width:30px; text-align:right;">
+            <button class="btn btn-sm" style="border:none; background:none; color:var(--ink-cocoa);" onclick="removeRecRow('ingredients', ${idx})">✕</button>
+          </td>
+        </tr>
+      `).join("");
+
+      const pkgRows = m.pkgLines.map((line, idx) => `
+        <tr>
+          <td style="min-width:165px;">
+            <select class="select" onchange="updateRecRow('packaging', ${idx}, 'pantryId', this.value)">
+              ${pkgPantry.map(p => `<option value="${p.id}" ${p.id === line.pantryId ? 'selected' : ''}>${esc(p.name)}</option>`).join("")}
+            </select>
+          </td>
+          <td style="width:82px;">
+            <input type="number" step="any" min="0" class="input mono" style="text-align:right;" value="${line.qty}" oninput="updateRecRow('packaging', ${idx}, 'qty', this.value)" />
+          </td>
+          <td style="width:86px;">
+            <select class="select mono" onchange="updateRecRow('packaging', ${idx}, 'unit', this.value)">
+              ${["each","g","oz"].map(u => `<option value="${u}" ${u === line.unit ? 'selected' : ''}>${u}</option>`).join("")}
+            </select>
+          </td>
+          <td class="mono" style="text-align:right; font-weight:600; white-space:nowrap;">${fmtMoney(line.cost)}</td>
+          <td style="width:30px; text-align:right;">
+            <button class="btn btn-sm" style="border:none; background:none; color:var(--ink-cocoa);" onclick="removeRecRow('packaging', ${idx})">✕</button>
+          </td>
+        </tr>
+      `).join("");
+
+      root.innerHTML = `
+        ${topBar}
+        <div class="grid-2-col">
+          <!-- LEFT: RECIPE DETAILS, INGREDIENTS, PACKAGING, LABOR -->
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <div style="margin-bottom:12px;">
+                <label class="field-label">Recipe Name</label>
+                <input type="text" class="input input-subtle" style="font-family:var(--font-display); font-size:1.15rem; font-weight:700;" value="${esc(rec.name)}" oninput="updateRecField('name', this.value)" />
+              </div>
+              <div class="grid-fields">
+                <div>
+                  <label class="field-label">Batch Yield</label>
+                  <input type="number" min="1" step="1" class="input mono" value="${rec.yieldQty}" oninput="updateRecField('yieldQty', Math.max(1, parseFloat(this.value) || 1))" />
+                </div>
+                <div>
+                  <label class="field-label">Yield Unit</label>
+                  <input type="text" class="input" value="${esc(rec.yieldUnit)}" oninput="updateRecField('yieldUnit', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label">Selling Price / Item</label>
+                  <input type="number" min="0" step="0.25" class="input mono" style="border-color:var(--accent-terracotta); font-weight:700;" value="${rec.sellingPrice}" oninput="updateRecField('sellingPrice', Math.max(0, parseFloat(this.value) || 0))" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Edible Ingredients -->
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <div>
+                  <h3 style="font-size:1.05rem;">Edible Ingredients</h3>
+                  <div style="font-size:0.74rem; color:var(--ink-cocoa);">Smart baking density conversions active (buy in kg/lb, measure in cups/g)</div>
+                </div>
+                <button class="btn btn-sm" onclick="addRecRow('ingredients')">+ Add Ingredient</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Ingredient</th><th style="text-align:right;">Qty</th><th>Unit</th><th style="text-align:right;">Cost</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    ${ingRows || `<tr><td colspan="5" style="text-align:center; padding:16px; color:var(--ink-cocoa);">No ingredients yet.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Packaging & Non-Edibles -->
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <div>
+                  <h3 style="font-size:1.05rem;">Packaging & Non-Edibles</h3>
+                  <div style="font-size:0.74rem; color:var(--ink-cocoa);">Counted in profit math, automatically excluded from edible food labels</div>
+                </div>
+                <button class="btn btn-sm" onclick="addRecRow('packaging')">+ Add Packaging</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Packaging Item</th><th style="text-align:right;">Qty</th><th>Unit</th><th style="text-align:right;">Cost</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    ${pkgRows || `<tr><td colspan="5" style="text-align:center; padding:14px; color:var(--ink-cocoa);">No packaging added yet.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Labor, Overhead & Payment Fees -->
+            <div class="card">
+              <h3 style="font-size:1.05rem; margin-bottom:12px;">Labor, Overhead & Payment Fees</h3>
+              <div class="grid-fields">
+                <div>
+                  <label class="field-label">Prep / Bake / Cleanup (hrs)</label>
+                  <input type="number" min="0" step="0.25" class="input mono" value="${rec.laborHours}" oninput="updateRecField('laborHours', Math.max(0, parseFloat(this.value) || 0))" />
+                </div>
+                <div>
+                  <label class="field-label">Desired Hourly Wage (${state.currencySymbol})</label>
+                  <input type="number" min="0" step="1" class="input mono" value="${rec.desiredHourlyWage}" oninput="updateRecField('desiredHourlyWage', Math.max(0, parseFloat(this.value) || 0))" />
+                </div>
+                <div>
+                  <label class="field-label">Overhead % (utilities/oven)</label>
+                  <input type="number" min="0" max="100" step="1" class="input mono" value="${rec.overheadPct}" oninput="updateRecField('overheadPct', Math.max(0, parseFloat(this.value) || 0))" />
+                </div>
+              </div>
+              <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-warm); display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:0.82rem;">
+                <label style="display:inline-flex; align-items:center; gap:7px; font-weight:600; cursor:pointer;">
+                  <input type="checkbox" ${rec.useCardFees ? 'checked' : ''} onchange="updateRecField('useCardFees', this.checked)" style="accent-color:var(--accent-terracotta);" />
+                  Include Card / Square Fee
+                </label>
+                ${rec.useCardFees ? `
+                  <div style="display:inline-flex; align-items:center; gap:6px;">
+                    <input type="number" step="0.1" min="0" class="input mono" style="width:66px; padding:4px 6px;" value="${rec.cardFeePct}" oninput="updateRecField('cardFeePct', Math.max(0, parseFloat(this.value) || 0))" />
+                    <span>% + ${state.currencySymbol}</span>
+                    <input type="number" step="0.05" min="0" class="input mono" style="width:66px; padding:4px 6px;" value="${rec.cardFeeFixed}" oninput="updateRecField('cardFeeFixed', Math.max(0, parseFloat(this.value) || 0))" />
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: REALITY CHECK HERO, BREAKDOWN BAR & PRICING TIERS -->
+          <div>
+            <!-- True Effective Hourly Wage Reality Check -->
+            <div class="reality-card ${statusClass}">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                <span style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">True Effective Hourly Wage</span>
+                <span class="pill" style="background:rgba(255,255,255,0.8); color:inherit; border-color:currentColor;">${statusLabel}</span>
+              </div>
+              <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <div class="wage-big mono">${m.laborHours > 0 ? fmtMoney(m.effectiveHourlyWage) : fmtMoney(0)}<span style="font-size:1rem; font-weight:500;">/hr</span></div>
+                <div style="font-size:0.82rem;">Target: <strong class="mono">${fmtMoney(m.desiredWage)}/hr</strong> · ${m.laborHours} hrs</div>
+              </div>
+              <p style="font-size:0.8rem; margin-top:8px; opacity:0.92;">
+                At <strong>${fmtMoney(m.sellingPrice)}</strong> per item, you keep <strong class="mono">${fmtMoney(m.cashForBaker)}</strong> after ingredients, packaging, overhead, and card fees.
+              </p>
+              <div style="margin-top:12px;">
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.92); color:var(--ink-espresso);" onclick="copyRealityCheck()">
+                  📋 Copy Reality Check Summary
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Cost Breakdown Bar -->
+            <div class="card" style="margin-bottom:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <h3 style="font-size:1.05rem;">Live Cost Breakdown</h3>
+                <span class="mono" style="font-size:0.82rem; color:var(--ink-cocoa);">Revenue: <strong style="color:var(--ink-espresso);">${fmtMoney(m.batchRevenue)}</strong></span>
+              </div>
+
+              <div class="stacked-bar">
+                <div class="bar-seg" style="width:${pIng}%; background:#C2592B;" title="Ingredients"></div>
+                <div class="bar-seg" style="width:${pPkg}%; background:#B4690E;" title="Packaging"></div>
+                <div class="bar-seg" style="width:${pLab}%; background:#5C4B41;" title="Labor"></div>
+                <div class="bar-seg" style="width:${pOvh}%; background:#A9998C;" title="Overhead & Fees"></div>
+                <div class="bar-seg" style="width:${pProf}%; background:#2E6F40;" title="Net Profit"></div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table" style="font-size:0.8rem;">
+                  <thead>
+                    <tr><th>Component</th><th style="text-align:right;">Batch</th><th style="text-align:right;">Per Item</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#C2592B;margin-right:6px;"></span>Ingredients</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.ingCost)}</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.ingCost / m.yieldQty)}</td>
+                    </tr>
+                    <tr>
+                      <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#B4690E;margin-right:6px;"></span>Packaging</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.pkgCost)}</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.pkgCost / m.yieldQty)}</td>
+                    </tr>
+                    <tr>
+                      <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#5C4B41;margin-right:6px;"></span>Labor (${m.laborHours}h)</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.laborCost)}</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.laborCost / m.yieldQty)}</td>
+                    </tr>
+                    <tr>
+                      <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#A9998C;margin-right:6px;"></span>Overhead & Fees</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.overheadAndFees)}</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.overheadAndFees / m.yieldQty)}</td>
+                    </tr>
+                    <tr style="font-weight:700; color:${m.netProfitBatch >= 0 ? 'var(--accent-sage)' : 'var(--accent-crimson)'};">
+                      <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2E6F40;margin-right:6px;"></span>Net Profit</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.netProfitBatch)}</td>
+                      <td class="mono" style="text-align:right;">${fmtMoney(m.netProfitItem)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3 One-Click Pricing Tiers -->
+            <div class="card">
+              <h3 style="font-size:1.05rem;">Quick Pricing Tiers</h3>
+              <p style="font-size:0.78rem; color:var(--ink-cocoa); margin-top:2px;">Direct COGS / item: <strong class="mono">${fmtMoney(m.cogsPerItem)}</strong> · Full Cost / item: <strong class="mono">${fmtMoney(m.fullCostPerItem)}</strong></p>
+              <div class="tier-grid">
+                <div class="tier-card">
+                  <div>
+                    <div style="font-size:0.74rem; font-weight:700; color:var(--ink-cocoa);">Wholesale</div>
+                    <div class="mono" style="font-size:1.2rem; font-weight:700; margin:4px 0;">${fmtMoney(m.tierWholesale)}</div>
+                    <div style="font-size:0.72rem; color:var(--ink-cocoa);">2× COGS</div>
+                  </div>
+                  <button class="btn btn-sm" onclick="updateRecField('sellingPrice', Number(${m.tierWholesale.toFixed(2)}))">Apply</button>
+                </div>
+                <div class="tier-card featured">
+                  <div>
+                    <div style="font-size:0.74rem; font-weight:700; color:var(--accent-terracotta);">Retail</div>
+                    <div class="mono" style="font-size:1.2rem; font-weight:700; margin:4px 0;">${fmtMoney(m.tierRetail)}</div>
+                    <div style="font-size:0.72rem; color:var(--ink-cocoa);">3× COGS</div>
+                  </div>
+                  <button class="btn btn-primary btn-sm" onclick="updateRecField('sellingPrice', Number(${m.tierRetail.toFixed(2)}))">Apply</button>
+                </div>
+                <div class="tier-card">
+                  <div>
+                    <div style="font-size:0.74rem; font-weight:700; color:var(--ink-cocoa);">Boutique</div>
+                    <div class="mono" style="font-size:1.2rem; font-weight:700; margin:4px 0;">${fmtMoney(m.tierBoutique)}</div>
+                    <div style="font-size:0.72rem; color:var(--ink-cocoa);">4× COGS</div>
+                  </div>
+                  <button class="btn btn-sm" onclick="updateRecField('sellingPrice', Number(${m.tierBoutique.toFixed(2)}))">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectRecipe(id) { state.selectedRecipeId = id; saveState(false); renderApp(); }
+
+    function createNewRecipe() {
+      if (!isPro() && state.recipes.length >= APP_CONFIG.freeRecipeLimit) {
+        openUpgradeModal(`Free plan includes up to ${APP_CONFIG.freeRecipeLimit} recipes. Unlock Lifetime Pro (${APP_CONFIG.priceDisplay} once) for unlimited recipes!`);
+        return;
+      }
+      const firstEdible = state.pantry.find(p => p.itemType === "edible");
+      const r = {
+        id: "rec_" + Date.now(),
+        name: "New Bakery Recipe",
+        yieldQty: 12,
+        yieldUnit: "items",
+        laborHours: 1,
+        desiredHourlyWage: 28,
+        overheadPct: 10,
+        useCardFees: true,
+        cardFeePct: 2.9,
+        cardFeeFixed: 0.30,
+        sellingPrice: 4.00,
+        ingredients: firstEdible ? [{ pantryId: firstEdible.id, qty: 1, unit: "cup" }] : [],
+        packaging: []
+      };
+      state.recipes.push(r);
+      state.selectedRecipeId = r.id;
+      saveState(); renderApp();
+      showToast("Created new recipe!", "success");
+    }
+
+    function duplicateRecipe() {
+      if (!isPro() && state.recipes.length >= APP_CONFIG.freeRecipeLimit) {
+        openUpgradeModal(`Free plan includes up to ${APP_CONFIG.freeRecipeLimit} recipes. Unlock Lifetime Pro for unlimited recipes!`);
+        return;
+      }
+      const cur = state.recipes.find(r => r.id === state.selectedRecipeId);
+      if (!cur) return;
+      const copy = JSON.parse(JSON.stringify(cur));
+      copy.id = "rec_" + Date.now();
+      copy.name = cur.name + " (Copy)";
+      state.recipes.push(copy);
+      state.selectedRecipeId = copy.id;
+      saveState(); renderApp();
+      showToast("Recipe duplicated!", "success");
+    }
+
+    function deleteRecipe() {
+      const idx = state.recipes.findIndex(r => r.id === state.selectedRecipeId);
+      if (idx === -1) return;
+      const name = state.recipes[idx].name;
+      state.recipes.splice(idx, 1);
+      state.selectedRecipeId = state.recipes[0]?.id || null;
+      saveState(); renderApp();
+      showToast(`Deleted "${name}"`, "info");
+    }
+
+    function updateRecField(f, v) {
+      const rec = state.recipes.find(r => r.id === state.selectedRecipeId);
+      if (!rec) return;
+      rec[f] = v;
+      saveState(); renderApp();
+    }
+
+    function addRecRow(listKey) {
+      const rec = state.recipes.find(r => r.id === state.selectedRecipeId);
+      if (!rec) return;
+      const pool = state.pantry.filter(p => p.itemType === (listKey === "packaging" ? "packaging" : "edible"));
+      if (!pool.length) {
+        showToast(`Add a ${listKey === "packaging" ? "packaging" : "edible"} item in Master Pantry first.`, "warn");
+        return;
+      }
+      rec[listKey].push({ pantryId: pool[0].id, qty: 1, unit: listKey === "packaging" ? "each" : pool[0].unit });
+      saveState(); renderApp();
+    }
+
+    function updateRecRow(listKey, idx, f, v) {
+      const rec = state.recipes.find(r => r.id === state.selectedRecipeId);
+      if (!rec || !rec[listKey][idx]) return;
+      if (f === "qty") rec[listKey][idx].qty = Math.max(0, parseFloat(v) || 0);
+      else rec[listKey][idx][f] = v;
+      saveState(); renderApp();
+    }
+
+    function removeRecRow(listKey, idx) {
+      const rec = state.recipes.find(r => r.id === state.selectedRecipeId);
+      if (!rec) return;
+      rec[listKey].splice(idx, 1);
+      saveState(); renderApp();
+    }
+
+    function copyRealityCheck() {
+      const rec = state.recipes.find(r => r.id === state.selectedRecipeId);
+      if (!rec) return;
+      const m = computeRecipe(rec);
+      const text = [
+        `🧁 Bakery Reality Check: ${rec.name}`,
+        `Selling Price: ${fmtMoney(m.sellingPrice)} each (${rec.yieldQty} ${rec.yieldUnit} = ${fmtMoney(m.batchRevenue)})`,
+        `Ingredients & Packaging: ${fmtMoney(m.ingCost + m.pkgCost)}`,
+        `Overhead & Card Fees: ${fmtMoney(m.overheadAndFees)}`,
+        `Prep, Bake & Cleanup: ${m.laborHours} hrs`,
+        `👉 True Effective Hourly Wage: ${m.laborHours > 0 ? fmtMoney(m.effectiveHourlyWage) : fmtMoney(0)}/hr`,
+        `Suggested Retail (3× COGS): ${fmtMoney(m.tierRetail)} each`,
+        `— Calculated with PantryMargin`
+      ].join("\n");
+      copyText(text, "Reality Check Summary copied!");
+    }
+
+    /***************************************************************************
+     * 10. TAB 2: MASTER PANTRY
+     ***************************************************************************/
+    function renderPantryTab(root) {
+      const filtered = state.pantry.filter(item => {
+        const matchType = pantryFilter === "all" || item.itemType === pantryFilter;
+        const matchQ = !pantrySearch || item.name.toLowerCase().includes(pantrySearch.toLowerCase());
+        return matchType && matchQ;
+      });
+
+      const rowsHtml = filtered.map(item => {
+        const uCost = getPantryUnitCost(item);
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:600;">${esc(item.name)}</div>
+              <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">
+                <span class="pill" style="font-size:0.66rem;">${item.itemType === 'packaging' ? 'Packaging' : 'Edible'}</span>
+                ${(item.allergens || []).map(a => `<span class="pill pill-amber" style="font-size:0.66rem;">${a}</span>`).join("")}
+              </div>
+            </td>
+            <td style="width:118px;">
+              <div style="display:flex; align-items:center; gap:4px;">
+                <span class="mono" style="font-size:0.78rem; color:var(--ink-cocoa);">${state.currencySymbol}</span>
+                <input type="number" step="0.01" min="0" class="input mono" value="${item.price}" onchange="inlineUpdatePantry('${item.id}', 'price', this.value)" />
+              </div>
+            </td>
+            <td style="width:155px;">
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" step="any" min="0.01" class="input mono" style="width:82px;" value="${item.packSize}" onchange="inlineUpdatePantry('${item.id}', 'packSize', this.value)" />
+                <select class="select mono" style="width:68px;" onchange="inlineUpdatePantry('${item.id}', 'unit', this.value)">
+                  ${["g","kg","oz","lb","ml","L","each"].map(u => `<option value="${u}" ${u === item.unit ? 'selected' : ''}>${u}</option>`).join("")}
+                </select>
+              </div>
+            </td>
+            <td class="mono" style="font-size:0.78rem; white-space:nowrap;">${state.currencySymbol}${uCost.toFixed(4)} / ${item.unit}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button class="btn btn-sm" onclick="openPantryAllergenModal('${item.id}')">Allergens</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePantryItem('${item.id}')">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      root.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="font-size:1.5rem;">Master Pantry</h2>
+            <p style="font-size:0.85rem; color:var(--ink-cocoa);">Update any package price or size once — every recipe recalculates automatically.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${!isPro() ? `<span class="pill">${state.pantry.length} / ${APP_CONFIG.freePantryLimit} Free Items</span>` : ""}
+            <button class="btn btn-primary" onclick="openAddPantryModal()">+ Add Ingredient</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+          <input type="text" class="input" style="max-width:280px;" placeholder="Search butter, flour, boxes..." value="${esc(pantrySearch)}" oninput="setPantrySearch(this.value)" />
+          <div style="display:flex; gap:6px;">
+            ${[["all","All"],["edible","Edible"],["packaging","Packaging"]].map(([k, lbl]) => `
+              <button class="btn btn-sm ${pantryFilter === k ? 'btn-primary' : ''}" onclick="setPantryFilter('${k}')">${lbl}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="card" style="padding:0; overflow:hidden;">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead style="background:var(--bg-subtle);">
+                <tr>
+                  <th style="padding-left:16px;">Item & Allergens</th>
+                  <th>Pack Price</th>
+                  <th>Pack Size</th>
+                  <th>Unit Cost</th>
+                  <th style="text-align:right; padding-right:16px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml || `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--ink-cocoa);">No items match your search.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setPantryFilter(f) { pantryFilter = f; renderApp(); }
+    function setPantrySearch(q) { pantrySearch = q; renderApp(); }
+
+    function inlineUpdatePantry(id, f, val) {
+      const item = state.pantry.find(p => p.id === id);
+      if (!item) return;
+      if (f === "unit") item.unit = val;
+      else {
+        const n = parseFloat(val);
+        if (isNaN(n) || n < 0) return;
+        item[f] = f === "packSize" ? Math.max(0.01, n) : n;
+      }
+      saveState(); renderApp();
+      showToast(`Updated ${item.name} across all recipes!`, "success");
+    }
+
+    function deletePantryItem(id) {
+      const item = state.pantry.find(p => p.id === id);
+      if (!item) return;
+      state.pantry = state.pantry.filter(p => p.id !== id);
+      saveState(); renderApp();
+      showToast(`Removed "${item.name}"`, "info");
+    }
+
+    function openPantryAllergenModal(id) {
+      const item = state.pantry.find(p => p.id === id);
+      if (!item) return;
+      document.getElementById("modal-root").innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-panel" style="max-width:440px;">
+            <div class="modal-header">
+              <h3>Allergen Tags — ${esc(item.name)}</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px;">
+              ${BIG_9_ALLERGENS.map(a => `
+                <label class="btn btn-sm"><input type="checkbox" class="edit-alg-cb" value="${a}" ${(item.allergens||[]).includes(a) ? 'checked' : ''} style="accent-color:var(--accent-terracotta);" /> ${a}</label>
+              `).join("")}
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="btn" onclick="closeModal()">Cancel</button>
+              <button class="btn btn-primary" onclick="savePantryAllergens('${item.id}')">Save</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function savePantryAllergens(id) {
+      const item = state.pantry.find(p => p.id === id);
+      if (!item) return;
+      item.allergens = Array.from(document.querySelectorAll(".edit-alg-cb:checked")).map(cb => cb.value);
+      saveState(); closeModal(); renderApp();
+      showToast(`Saved allergens for ${item.name}`, "success");
+    }
+
+    function openAddPantryModal() {
+      if (!isPro() && state.pantry.length >= APP_CONFIG.freePantryLimit) {
+        openUpgradeModal(`Free plan includes up to ${APP_CONFIG.freePantryLimit} pantry items. Unlock Lifetime Pro (${APP_CONFIG.priceDisplay} once) for unlimited ingredients!`);
+        return;
+      }
+      document.getElementById("modal-root").innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-panel">
+            <div class="modal-header">
+              <h3>Add Master Pantry Item</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <form id="add-pantry-form" style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <label class="field-label">Item Name</label>
+                <input id="np-name" type="text" required class="input" placeholder="e.g. Cream Cheese" />
+              </div>
+              <div class="grid-fields">
+                <div>
+                  <label class="field-label">Type</label>
+                  <select id="np-type" class="select">
+                    <option value="edible">Edible Ingredient</option>
+                    <option value="packaging">Packaging / Non-Edible</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Pack Price (${state.currencySymbol})</label>
+                  <input id="np-price" type="number" step="0.01" min="0" required class="input mono" placeholder="4.50" />
+                </div>
+                <div>
+                  <label class="field-label">Pack Size</label>
+                  <input id="np-size" type="number" step="any" min="0.01" required class="input mono" placeholder="250" />
+                </div>
+                <div>
+                  <label class="field-label">Unit</label>
+                  <select id="np-unit" class="select mono">
+                    ${["g","kg","oz","lb","ml","L","each"].map(u => `<option value="${u}">${u}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Big 9 Allergens</label>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  ${BIG_9_ALLERGENS.map(a => `<label class="btn btn-sm"><input type="checkbox" class="np-alg" value="${a}" style="accent-color:var(--accent-terracotta);" /> ${a}</label>`).join("")}
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+                <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Item</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      document.getElementById("add-pantry-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.pantry.unshift({
+          id: "p_" + Date.now(),
+          name: document.getElementById("np-name").value.trim(),
+          itemType: document.getElementById("np-type").value,
+          price: Math.max(0, parseFloat(document.getElementById("np-price").value) || 0),
+          packSize: Math.max(0.01, parseFloat(document.getElementById("np-size").value) || 1),
+          unit: document.getElementById("np-unit").value,
+          densityType: "liquid",
+          allergens: Array.from(document.querySelectorAll(".np-alg:checked")).map(c => c.value)
+        });
+        saveState(); closeModal(); renderApp();
+        showToast("Added to Master Pantry!", "success");
+      });
+    }
+
+    /***************************************************************************
+     * 11. TAB 3: BATCH SCALER & MARKET SHOPPING LIST
+     ***************************************************************************/
+    function computeScaler() {
+      const agg = {};
+      let totalItems = 0, totalRev = 0, totalCost = 0;
+
+      state.scalerPlan.forEach(row => {
+        const rec = state.recipes.find(r => r.id === row.recipeId);
+        if (!rec) return;
+        const m = computeRecipe(rec);
+        const val = Math.max(0, parseFloat(row.value) || 0);
+        const mult = row.mode === "batch" ? val : (val / m.yieldQty);
+        if (mult <= 0) return;
+
+        totalItems += Math.round(m.yieldQty * mult);
+        totalRev += m.batchRevenue * mult;
+        totalCost += m.totalBatchCost * mult;
+
+        [...(rec.ingredients || []), ...(rec.packaging || [])].forEach(line => {
+          const pItem = state.pantry.find(p => p.id === line.pantryId);
+          if (!pItem) return;
+          const conv = convertToPantryUnits(line.qty * mult, line.unit, pItem);
+          if (!agg[pItem.id]) agg[pItem.id] = { pItem, totalUnits: 0 };
+          agg[pItem.id].totalUnits += conv.pantryUnits;
+        });
+      });
+
+      const list = Object.values(agg).map(x => {
+        const packs = Math.ceil(x.totalUnits / Math.max(0.01, x.pItem.packSize));
+        return { ...x, packs, estSpend: packs * x.pItem.price };
+      }).sort((a, b) => a.pItem.itemType.localeCompare(b.pItem.itemType) || a.pItem.name.localeCompare(b.pItem.name));
+
+      const estSpend = list.reduce((s, x) => s + x.estSpend, 0);
+      return { list, totalItems, estSpend, totalRev, netProfit: totalRev - totalCost };
+    }
+
+    function renderScalerTab(root) {
+      const d = computeScaler();
+
+      const planHtml = state.scalerPlan.map((row, idx) => `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; border-radius:10px; background:var(--bg-cream); border:1px solid var(--border-warm);">
+          <select class="select" style="flex:1; min-width:160px;" onchange="updateScalerRow(${idx}, 'recipeId', this.value)">
+            ${state.recipes.map(r => `<option value="${r.id}" ${r.id === row.recipeId ? 'selected' : ''}>${esc(r.name)}</option>`).join("")}
+          </select>
+          <select class="select" style="width:125px;" onchange="updateScalerRow(${idx}, 'mode', this.value)">
+            <option value="yield" ${row.mode === 'yield' ? 'selected' : ''}>Target Items</option>
+            <option value="batch" ${row.mode === 'batch' ? 'selected' : ''}>Batches (×)</option>
+          </select>
+          <input type="number" min="0.5" step="any" class="input mono" style="width:76px; text-align:right;" value="${row.value}" oninput="updateScalerRow(${idx}, 'value', Math.max(0, parseFloat(this.value) || 0))" />
+          <button class="btn btn-sm" style="border:none; background:none;" onclick="removeScalerRow(${idx})">✕</button>
+        </div>
+      `).join("");
+
+      const listHtml = d.list.map(r => `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${esc(r.pItem.name)}</div>
+            <div style="font-size:0.72rem; color:var(--ink-cocoa);">${r.pItem.itemType === 'packaging' ? 'Packaging' : 'Edible'}</div>
+          </td>
+          <td class="mono" style="text-align:right;">${r.totalUnits.toFixed(r.pItem.unit === 'each' ? 0 : 1)} ${r.pItem.unit}</td>
+          <td class="mono" style="text-align:right; font-weight:700;">${r.packs} × (${r.pItem.packSize}${r.pItem.unit})</td>
+          <td class="mono" style="text-align:right; color:var(--accent-terracotta); font-weight:700;">${fmtMoney(r.estSpend)}</td>
+        </tr>
+      `).join("");
+
+      root.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="font-size:1.5rem;">Batch Scaler & Market Shopping List</h2>
+            <p style="font-size:0.85rem; color:var(--ink-cocoa);">Plan market days by target items or batch multipliers and get a consolidated grocery list.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" onclick="copyShoppingList()">📋 Copy List ${!isPro() ? '🔒' : ''}</button>
+            <button class="btn btn-primary" onclick="printShoppingList()">🖨️ Print Shopping List ${!isPro() ? '🔒' : ''}</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-label">Total Items to Bake</div><div class="kpi-val mono">${d.totalItems}</div></div>
+          <div class="kpi-box"><div class="kpi-label">Est. Grocery & Pkg Spend</div><div class="kpi-val mono" style="color:var(--accent-terracotta);">${fmtMoney(d.estSpend)}</div></div>
+          <div class="kpi-box"><div class="kpi-label">Projected Gross Revenue</div><div class="kpi-val mono">${fmtMoney(d.totalRev)}</div></div>
+          <div class="kpi-box"><div class="kpi-label">Projected Net Profit</div><div class="kpi-val mono" style="color:var(--accent-sage);">${fmtMoney(d.netProfit)}</div></div>
+        </div>
+
+        <div class="grid-2-col left-narrow">
+          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <h3 style="font-size:1.05rem;">Prep Plan</h3>
+              <button class="btn btn-sm" onclick="addScalerRow()">+ Add Recipe ${!isPro() && state.scalerPlan.length >= 1 ? '🔒' : ''}</button>
+            </div>
+            ${planHtml || `<p style="font-size:0.82rem; color:var(--ink-cocoa);">Add a recipe to begin scaling.</p>`}
+            ${!isPro() ? `<p style="font-size:0.74rem; color:var(--ink-cocoa);">Free plan scales 1 recipe at a time. <button style="background:none;border:none;color:var(--accent-terracotta);font-weight:700;padding:0;text-decoration:underline;" onclick="openUpgradeModal()">Unlock Pro (${APP_CONFIG.priceDisplay})</button> for multi-recipe market plans & printable lists.</p>` : ""}
+          </div>
+
+          <div class="card" style="padding:0; overflow:hidden;">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border-warm); display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="font-size:1.05rem;">Consolidated Shopping List</h3>
+              <span class="pill">${d.list.length} items</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead style="background:var(--bg-subtle);">
+                  <tr><th>Item</th><th style="text-align:right;">Total Need</th><th style="text-align:right;">Packages to Buy</th><th style="text-align:right;">Est. Spend</th></tr>
+                </thead>
+                <tbody>
+                  ${listHtml || `<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--ink-cocoa);">No items needed yet.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addScalerRow() {
+      if (!isPro() && state.scalerPlan.length >= 1) {
+        openUpgradeModal("Multi-recipe Market Day Prep Plans are a Lifetime Pro feature.");
+        return;
+      }
+      if (!state.recipes.length) return;
+      state.scalerPlan.push({ recipeId: state.recipes[0].id, mode: "yield", value: state.recipes[0].yieldQty });
+      saveState(); renderApp();
+    }
+    function updateScalerRow(idx, f, v) { if (state.scalerPlan[idx]) { state.scalerPlan[idx][f] = v; saveState(); renderApp(); } }
+    function removeScalerRow(idx) { state.scalerPlan.splice(idx, 1); saveState(); renderApp(); }
+
+    function copyShoppingList() {
+      if (!isPro()) { openUpgradeModal("Copying consolidated shopping lists is a Lifetime Pro feature."); return; }
+      const d = computeScaler();
+      const lines = [
+        `🛒 ${state.business.name} — Market Shopping List`,
+        `Items to Bake: ${d.totalItems} | Est. Spend: ${fmtMoney(d.estSpend)} | Projected Profit: ${fmtMoney(d.netProfit)}`,
+        "",
+        ...d.list.map(r => `[ ] ${r.pItem.name}: Buy ${r.packs} × (${r.pItem.packSize}${r.pItem.unit}) — Est. ${fmtMoney(r.estSpend)}`)
+      ];
+      copyText(lines.join("\n"), "Shopping list copied!");
+    }
+
+    function printShoppingList() {
+      if (!isPro()) { openUpgradeModal("Printing Market Shopping Lists is a Lifetime Pro feature."); return; }
+      const d = computeScaler();
+      document.getElementById("print-stage").innerHTML = `
+        <div class="print-doc">
+          <h1 style="font-family:var(--font-display); font-size:22px; margin-bottom:4px;">${esc(state.business.name)} — Market Shopping List</h1>
+          <p style="font-size:12px; color:#555; margin-bottom:16px;">Total Items: ${d.totalItems} · Est. Spend: ${fmtMoney(d.estSpend)} · Projected Revenue: ${fmtMoney(d.totalRev)} · Projected Profit: ${fmtMoney(d.netProfit)}</p>
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="border-bottom:2px solid #222; text-align:left;">
+                <th style="padding:6px;">Done</th>
+                <th style="padding:6px;">Item</th>
+                <th style="padding:6px; text-align:right;">Total Need</th>
+                <th style="padding:6px; text-align:right;">Buy Packs</th>
+                <th style="padding:6px; text-align:right;">Est. Spend</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.list.map(r => `
+                <tr style="border-bottom:1px solid #ddd;">
+                  <td style="padding:6px;">☐</td>
+                  <td style="padding:6px;"><strong>${esc(r.pItem.name)}</strong></td>
+                  <td style="padding:6px; text-align:right;">${r.totalUnits.toFixed(1)} ${r.pItem.unit}</td>
+                  <td style="padding:6px; text-align:right;">${r.packs} × ${r.pItem.packSize}${r.pItem.unit}</td>
+                  <td style="padding:6px; text-align:right;">${fmtMoney(r.estSpend)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      window.print();
+    }
+
+    /***************************************************************************
+     * 12. TAB 4: COTTAGE FOOD LABEL STUDIO
+     ***************************************************************************/
+    function buildLabelHtml(rec, m, cfg) {
+      const ingText = m.sortedEdible.length ? m.sortedEdible.join(", ") : "No edible ingredients added";
+      const pkgCount = Math.max(1, parseInt(cfg.packageCount, 10) || 1);
+      const pkgGrams = Math.round(m.unitGrams * pkgCount);
+      const pkgOz = (pkgGrams / 28.3495).toFixed(1);
+      const containsLine = m.allergens.length
+        ? `CONTAINS: ${m.allergens.join(", ").toUpperCase()}`
+        : "CONTAINS: No Big 9 allergens tagged";
+      const disclaimer = cfg.disclaimerPreset === "custom"
+        ? cfg.customDisclaimer
+        : (REGIONAL_DISCLAIMERS[cfg.disclaimerPreset]?.text || "");
+
+      return `
+        <div class="label-card print-label-item">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; border-bottom:1px solid #D5C7B6; padding-bottom:5px; margin-bottom:6px;">
+              <strong style="font-family:var(--font-display); font-size:0.9rem;">${esc(state.business.name)}</strong>
+              <span class="mono" style="font-size:0.68rem;">Net Wt. ${pkgOz} oz (${pkgGrams}g)</span>
+            </div>
+            <div style="font-family:var(--font-display); font-size:1.1rem; font-weight:700; margin-bottom:2px;">${esc(rec.name)}</div>
+            <div style="font-size:0.7rem; color:#5A4B40; margin-bottom:6px;">Qty: ${pkgCount} ${esc(rec.yieldUnit)}</div>
+            <p style="font-size:0.72rem; line-height:1.38; margin-bottom:6px;">
+              <strong>INGREDIENTS:</strong> ${esc(ingText)}.
+            </p>
+            <p style="font-size:0.75rem; font-weight:700; margin-bottom:6px;">${esc(containsLine)}</p>
+          </div>
+          <div style="border-top:1px solid #E8DFD3; padding-top:6px; font-size:0.66rem; color:#4A3B32;">
+            ${disclaimer ? `<div style="font-style:italic; margin-bottom:3px;">${esc(disclaimer)}</div>` : ""}
+            <div>${esc(state.business.address)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLabelsTab(root) {
+      const cfg = state.labelCfg;
+      const rec = state.recipes.find(r => r.id === cfg.recipeId) || state.recipes[0];
+      if (!rec) {
+        root.innerHTML = `<div class="card" style="text-align:center;">Create a recipe first to draft labels.</div>`;
+        return;
+      }
+      cfg.recipeId = rec.id;
+      const m = computeRecipe(rec);
+
+      root.innerHTML = `
+        <div style="margin-bottom:16px;">
+          <h2 style="font-size:1.5rem;">Cottage Food Label Studio</h2>
+          <p style="font-size:0.85rem; color:var(--ink-cocoa);">Automatically excludes packaging, sorts edible ingredients by descending weight (grams), and bolds Big 9 Allergens.</p>
+        </div>
+
+        <div class="grid-2-col left-narrow">
+          <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <label class="field-label">Recipe</label>
+              <select class="select" onchange="updateLabelCfg('recipeId', this.value)">
+                ${state.recipes.map(r => `<option value="${r.id}" ${r.id === rec.id ? 'selected' : ''}>${esc(r.name)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="grid-fields">
+              <div>
+                <label class="field-label">Bakery Name</label>
+                <input type="text" class="input" value="${esc(state.business.name)}" oninput="updateBusiness('name', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Address / Location</label>
+                <input type="text" class="input" value="${esc(state.business.address)}" oninput="updateBusiness('address', this.value)" />
+              </div>
+            </div>
+            <div class="grid-fields">
+              <div>
+                <label class="field-label">Items per Package</label>
+                <input type="number" min="1" step="1" class="input mono" value="${cfg.packageCount}" oninput="updateLabelCfg('packageCount', Math.max(1, parseInt(this.value,10) || 1))" />
+              </div>
+              <div>
+                <label class="field-label">Regional Disclaimer Preset</label>
+                <select class="select" onchange="updateLabelCfg('disclaimerPreset', this.value)">
+                  ${Object.entries(REGIONAL_DISCLAIMERS).map(([k, v]) => `<option value="${k}" ${cfg.disclaimerPreset === k ? 'selected' : ''}>${v.label}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            ${cfg.disclaimerPreset === 'custom' ? `
+              <div>
+                <label class="field-label">Custom Disclaimer Text</label>
+                <textarea rows="2" class="textarea" oninput="updateLabelCfg('customDisclaimer', this.value)">${esc(cfg.customDisclaimer)}</textarea>
+              </div>
+            ` : ""}
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card" style="background:var(--bg-subtle); display:flex; flex-direction:column; align-items:center;">
+              <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-cocoa); margin-bottom:12px;">Live Label Preview</div>
+              <div style="width:100%; max-width:410px; box-shadow:var(--shadow-card);">
+                ${buildLabelHtml(rec, m, cfg)}
+              </div>
+            </div>
+
+            <!-- MANDATORY LEGAL SAFEGUARD -->
+            <div class="legal-box">
+              <div style="font-weight:700; margin-bottom:6px;">⚠️ Mandatory Legal & Allergen Safeguard</div>
+              <label style="display:flex; align-items:flex-start; gap:8px; font-weight:600; cursor:pointer; margin-bottom:12px; line-height:1.4;">
+                <input type="checkbox" ${cfg.verifiedAllergens ? 'checked' : ''} onchange="updateLabelCfg('verifiedAllergens', this.checked)" style="margin-top:3px; accent-color:var(--accent-terracotta);" />
+                <span>I have independently verified all ingredients, sub-ingredients, allergens, and local food laws. PantryMargin is a drafting tool only.</span>
+              </label>
+              <button class="btn btn-primary btn-lg" style="width:100%;" ${!cfg.verifiedAllergens ? 'disabled' : ''} onclick="printLabelSheet()">
+                🖨️ Print Label Sheet (6-up) ${!isPro() ? '🔒' : ''}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateLabelCfg(f, v) { state.labelCfg[f] = v; saveState(); renderApp(); }
+    function updateBusiness(f, v) { state.business[f] = v; saveState(); renderApp(); }
+
+    function printLabelSheet() {
+      if (!state.labelCfg.verifiedAllergens) {
+        showToast("Please check the verification box first.", "warn");
+        return;
+      }
+      if (!isPro()) {
+        openUpgradeModal("Printing 6-up Cottage Food Label Sheets is a Lifetime Pro feature.");
+        return;
+      }
+      const cfg = state.labelCfg;
+      const rec = state.recipes.find(r => r.id === cfg.recipeId) || state.recipes[0];
+      const m = computeRecipe(rec);
+      const card = buildLabelHtml(rec, m, cfg);
+      document.getElementById("print-stage").innerHTML = `<div class="print-labels-grid-6">${Array(6).fill(card).join("")}</div>`;
+      window.print();
+    }
+
+    /***************************************************************************
+     * 13. TAB 5: CUSTOMER QUOTE & INVOICE BUILDER
+     ***************************************************************************/
+    function computeQuote() {
+      const q = state.quote;
+      const subtotal = (q.items || []).reduce((s, i) => s + (parseFloat(i.qty) || 0) * (parseFloat(i.unitPrice) || 0), 0);
+      const tax = q.useTax ? subtotal * ((parseFloat(q.taxPct) || 0) / 100) : 0;
+      const total = subtotal + tax;
+      const deposit = total * ((parseFloat(q.depositPct) || 0) / 100);
+      const balance = total - deposit;
+      return { subtotal, tax, total, deposit, balance };
+    }
+
+    function buildQuoteDocHtml() {
+      const q = state.quote;
+      const t = computeQuote();
+      return `
+        <div class="card print-doc" style="padding:26px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; border-bottom:1.5px solid var(--border-warm); padding-bottom:14px; margin-bottom:16px;">
+            <div>
+              <h3 style="font-size:1.35rem;">${esc(state.business.name)}</h3>
+              <div style="font-size:0.78rem; color:var(--ink-cocoa); margin-top:2px;">${esc(state.business.contact)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--accent-terracotta); letter-spacing:0.06em;">Bakery ${esc(q.docType)}</div>
+              <div class="mono" style="font-size:0.88rem; font-weight:700;">#${esc(q.quoteNum)}</div>
+              <div style="font-size:0.76rem; color:var(--ink-cocoa);">Event Date: <strong class="mono">${esc(q.eventDate)}</strong></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px; font-size:0.85rem;">
+            <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--ink-cocoa);">Prepared For</div>
+            <div style="font-weight:700; font-size:0.95rem;">${esc(q.customerName || "Valued Customer")}</div>
+            <div style="font-size:0.8rem; color:var(--ink-cocoa);">${esc(q.deliveryNotes)}</div>
+          </div>
+
+          <table class="data-table" style="margin-bottom:16px;">
+            <thead>
+              <tr><th>Item</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit</th><th style="text-align:right;">Total</th></tr>
+            </thead>
+            <tbody>
+              ${(q.items || []).map(i => `
+                <tr>
+                  <td style="font-weight:600;">${esc(i.description)}</td>
+                  <td class="mono" style="text-align:right;">${i.qty}</td>
+                  <td class="mono" style="text-align:right;">${fmtMoney(i.unitPrice)}</td>
+                  <td class="mono" style="text-align:right; font-weight:700;">${fmtMoney((parseFloat(i.qty)||0)*(parseFloat(i.unitPrice)||0))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+
+          <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+            <div style="width:100%; max-width:260px; font-size:0.85rem; display:flex; flex-direction:column; gap:5px;">
+              <div style="display:flex; justify-content:space-between; color:var(--ink-cocoa);"><span>Subtotal</span><span class="mono">${fmtMoney(t.subtotal)}</span></div>
+              ${q.useTax ? `<div style="display:flex; justify-content:space-between; color:var(--ink-cocoa);"><span>Tax / GST (${q.taxPct}%)</span><span class="mono">${fmtMoney(t.tax)}</span></div>` : ""}
+              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.98rem; border-top:1px solid var(--border-warm); padding-top:6px;"><span>Total</span><span class="mono">${fmtMoney(t.total)}</span></div>
+              <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--accent-terracotta); background:var(--bg-cream); padding:7px 10px; border-radius:8px; margin-top:4px;"><span>Deposit Due (${q.depositPct}%)</span><span class="mono">${fmtMoney(t.deposit)}</span></div>
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--ink-cocoa); padding:0 10px;"><span>Remaining Balance</span><span class="mono">${fmtMoney(t.balance)}</span></div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border-warm); padding-top:12px; font-size:0.76rem; color:var(--ink-cocoa);">
+            <strong style="color:var(--ink-espresso); display:block; margin-bottom:3px;">Terms & Notes</strong>
+            ${esc(q.terms)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuotesTab(root) {
+      const q = state.quote;
+
+      root.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="font-size:1.5rem;">Customer Quote & Invoice Builder</h2>
+            <p style="font-size:0.85rem; color:var(--ink-cocoa);">Generate branded PDF quotes or friendly DM/SMS summaries straight from your priced recipes.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" onclick="copyQuoteDM()">💬 Copy Friendly DM / SMS Quote ${!isPro() ? '🔒' : ''}</button>
+            <button class="btn btn-primary" onclick="printQuote()">🖨️ Print / Save as PDF ${!isPro() ? '🔒' : ''}</button>
+          </div>
+        </div>
+
+        <div class="grid-2-col left-narrow">
+          <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="grid-fields">
+              <div>
+                <label class="field-label">Document Type</label>
+                <select class="select" onchange="updateQuote('docType', this.value)">
+                  <option value="Quote" ${q.docType === 'Quote' ? 'selected' : ''}>Quote</option>
+                  <option value="Invoice" ${q.docType === 'Invoice' ? 'selected' : ''}>Invoice</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Number</label>
+                <input type="text" class="input mono" value="${esc(q.quoteNum)}" oninput="updateQuote('quoteNum', this.value)" />
+              </div>
+            </div>
+            <div class="grid-fields">
+              <div>
+                <label class="field-label">Bakery Name</label>
+                <input type="text" class="input" value="${esc(state.business.name)}" oninput="updateBusiness('name', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Email / Phone</label>
+                <input type="text" class="input" value="${esc(state.business.contact)}" oninput="updateBusiness('contact', this.value)" />
+              </div>
+            </div>
+            <div class="grid-fields">
+              <div>
+                <label class="field-label">Customer Name</label>
+                <input type="text" class="input" value="${esc(q.customerName)}" oninput="updateQuote('customerName', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Event Date</label>
+                <input type="date" class="input mono" value="${q.eventDate}" onchange="updateQuote('eventDate', this.value)" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Pickup / Delivery Notes</label>
+              <input type="text" class="input" value="${esc(q.deliveryNotes)}" oninput="updateQuote('deliveryNotes', this.value)" />
+            </div>
+            <div class="grid-fields">
+              <div>
+                <label class="field-label">Deposit %</label>
+                <input type="number" min="0" max="100" class="input mono" value="${q.depositPct}" oninput="updateQuote('depositPct', Math.max(0, parseFloat(this.value) || 0))" />
+              </div>
+              <div>
+                <label class="field-label" style="display:flex; align-items:center; gap:6px;">
+                  <input type="checkbox" ${q.useTax ? 'checked' : ''} onchange="updateQuote('useTax', this.checked)" style="accent-color:var(--accent-terracotta);" />
+                  Tax / GST %
+                </label>
+                <input type="number" min="0" max="30" step="0.5" class="input mono" ${!q.useTax ? 'disabled' : ''} value="${q.taxPct}" oninput="updateQuote('taxPct', Math.max(0, parseFloat(this.value) || 0))" />
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border-warm); padding-top:12px;">
+              <label class="field-label">Line Items</label>
+              <div style="display:flex; gap:6px; margin-bottom:10px;">
+                <select id="q-rec-select" class="select" style="flex:1;">
+                  ${state.recipes.map(r => `<option value="${r.id}">${esc(r.name)} (${fmtMoney(r.sellingPrice)})</option>`).join("")}
+                </select>
+                <button class="btn btn-sm btn-primary" onclick="addQuoteFromRecipe()">+ Recipe</button>
+                <button class="btn btn-sm" onclick="addQuoteCustom()">+ Custom</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                ${(q.items || []).map((item, idx) => `
+                  <div style="display:grid; grid-template-columns:1fr 64px 78px 28px; gap:6px; align-items:center;">
+                    <input type="text" class="input" value="${esc(item.description)}" oninput="updateQuoteItem(${idx}, 'description', this.value)" />
+                    <input type="number" min="1" class="input mono" style="text-align:right;" value="${item.qty}" oninput="updateQuoteItem(${idx}, 'qty', Math.max(0, parseFloat(this.value)||0))" />
+                    <input type="number" min="0" step="0.25" class="input mono" style="text-align:right;" value="${item.unitPrice}" oninput="updateQuoteItem(${idx}, 'unitPrice', Math.max(0, parseFloat(this.value)||0))" />
+                    <button class="btn btn-sm" style="border:none; background:none;" onclick="removeQuoteItem(${idx})">✕</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label">Terms & Notes</label>
+              <textarea rows="3" class="textarea" oninput="updateQuote('terms', this.value)">${esc(q.terms)}</textarea>
+            </div>
+          </div>
+
+          <div>${buildQuoteDocHtml()}</div>
+        </div>
+      `;
+    }
+
+    function updateQuote(f, v) { state.quote[f] = v; saveState(); renderApp(); }
+    function addQuoteFromRecipe() {
+      const sel = document.getElementById("q-rec-select");
+      const rec = state.recipes.find(r => r.id === sel?.value);
+      if (!rec) return;
+      state.quote.items.push({ id: "qi_" + Date.now(), description: rec.name, qty: rec.yieldQty > 2 ? 12 : 1, unitPrice: rec.sellingPrice });
+      saveState(); renderApp();
+    }
+    function addQuoteCustom() {
+      state.quote.items.push({ id: "qi_" + Date.now(), description: "Custom Decoration / Delivery", qty: 1, unitPrice: 15 });
+      saveState(); renderApp();
+    }
+    function updateQuoteItem(idx, f, v) { if (state.quote.items[idx]) { state.quote.items[idx][f] = v; saveState(); renderApp(); } }
+    function removeQuoteItem(idx) { state.quote.items.splice(idx, 1); saveState(); renderApp(); }
+
+    function copyQuoteDM() {
+      if (!isPro()) { openUpgradeModal("Copying DM/SMS Quotes is a Lifetime Pro feature."); return; }
+      const q = state.quote;
+      const t = computeQuote();
+      const lines = [
+        `Hi ${q.customerName || "there"}! 🧁`,
+        `Here is your ${q.docType.toLowerCase()} from ${state.business.name} for ${q.eventDate} (${q.deliveryNotes}):`,
+        "",
+        ...(q.items || []).map(i => `• ${i.qty}× ${i.description} — ${fmtMoney((parseFloat(i.qty)||0)*(parseFloat(i.unitPrice)||0))}`),
+        "",
+        `Total: ${fmtMoney(t.total)}`,
+        `Deposit Due (${q.depositPct}%): ${fmtMoney(t.deposit)}`,
+        `Remaining Balance: ${fmtMoney(t.balance)}`,
+        "",
+        q.terms,
+        "",
+        `— ${state.business.name}`
+      ];
+      copyText(lines.join("\n"), "Friendly DM / SMS quote copied!");
+    }
+
+    function printQuote() {
+      if (!isPro()) { openUpgradeModal("Printing Branded PDF Quotes & Invoices is a Lifetime Pro feature."); return; }
+      document.getElementById("print-stage").innerHTML = buildQuoteDocHtml();
+      window.print();
+    }
+
+    /***************************************************************************
+     * 14. MODALS: UPGRADE / LICENSE STATUS, BACKUP/RESTORE, HELP & LEGAL
+     ***************************************************************************/
+    function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
+
+    function openUpgradeModal(reasonMsg = "", prefillKey = "") {
+      if (isPro() && !prefillKey) {
+        const valDate = license.validatedAt ? new Date(license.validatedAt).toLocaleDateString() : "Verified";
+        document.getElementById("modal-root").innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+            <div class="modal-panel" style="max-width:480px;">
+              <div class="modal-header">
+                <div>
+                  <span class="pill pill-sage" style="margin-bottom:6px;">PRO UNLOCKED ✓</span>
+                  <h3 style="font-size:1.4rem;">PantryMargin Lifetime Pro</h3>
+                </div>
+                <button class="btn btn-sm" onclick="closeModal()">✕</button>
+              </div>
+              <p style="font-size:0.86rem; color:var(--ink-cocoa); margin-bottom:14px;">
+                Thank you for supporting PantryMargin! All Pro features are unlocked on this browser.
+              </p>
+              <div style="background:var(--bg-cream); border:1px solid var(--border-warm); border-radius:10px; padding:12px; font-size:0.82rem; margin-bottom:16px;">
+                <div>License Key: <strong class="mono">${esc(license.displayKey || license.key)}</strong></div>
+                <div style="color:var(--ink-cocoa); margin-top:4px;">Last Verified: ${esc(valDate)}</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <button class="btn btn-danger btn-sm" onclick="removeLicenseKey()">Remove / Switch Key</button>
+                <button class="btn btn-primary" onclick="closeModal()">Done</button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById("modal-root").innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-panel">
+            <div class="modal-header">
+              <div>
+                <span class="pill pill-sage" style="margin-bottom:6px;">One-Time Payment · No Subscription</span>
+                <h3 style="font-size:1.4rem;">Pay ${APP_CONFIG.priceDisplay} once. Own it forever. Zero monthly subscriptions.</h3>
+              </div>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+
+            ${reasonMsg ? `<div class="legal-box" style="margin-bottom:14px;">${esc(reasonMsg)}</div>` : ""}
+
+            <div style="background:var(--accent-sage-bg); border:1px solid rgba(46,111,64,0.28); border-radius:12px; padding:14px; font-size:0.83rem; margin-bottom:16px; display:flex; flex-direction:column; gap:6px;">
+              <div><strong>✓ Unlimited</strong> recipes & master pantry ingredients</div>
+              <div><strong>✓ Multi-recipe</strong> Batch Scaler & printable grocery shopping lists</div>
+              <div><strong>✓ Printable</strong> Branded Customer Quotes & DM/SMS generator</div>
+              <div><strong>✓ Print-ready</strong> 6-up Cottage Food Label sheets</div>
+              <div><strong>✓ Forever</strong> offline-first data ownership & 14-day refund guarantee</div>
+            </div>
+
+            <a href="${esc(APP_CONFIG.checkoutUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg" style="width:100%; margin-bottom:18px;">
+              Get Lifetime Pro (${APP_CONFIG.priceDisplay}) →
+            </a>
+
+            <div style="border-top:1px solid var(--border-warm); padding-top:14px;">
+              <label class="field-label">Already have a license key?</label>
+              <div style="display:flex; gap:8px;">
+                <input id="polar-key-input" type="text" class="input mono" value="${esc(prefillKey)}" placeholder="Paste your Polar.sh license key..." />
+                <button id="btn-activate-key" class="btn btn-sage" onclick="handleActivateKey()">Activate Key</button>
+              </div>
+              <div id="polar-key-feedback" style="font-size:0.8rem; margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleActivateKey() {
+      const input = document.getElementById("polar-key-input");
+      const fb = document.getElementById("polar-key-feedback");
+      const btn = document.getElementById("btn-activate-key");
+      if (!input || !fb || !btn) return;
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      fb.innerHTML = `<span style="color:var(--ink-cocoa);">Verifying key with Polar.sh...</span>`;
+
+      const res = await validatePolarLicense(input.value, false);
+      btn.disabled = false;
+      btn.textContent = "Activate Key";
+
+      if (res.ok) {
+        closeModal();
+        renderApp();
+        showToast(res.message, "success");
+      } else {
+        fb.innerHTML = `<span style="color:var(--accent-crimson); font-weight:600;">${esc(res.message)}</span>`;
+      }
+    }
+
+    function removeLicenseKey() {
+      saveLicense({ key: "", displayKey: "", validatedAt: null, status: "none" });
+      closeModal();
+      renderApp();
+      showToast("License key removed from this browser.", "info");
+    }
+
+    function openBackupModal() {
+      const lastStr = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleString() : "Never backed up yet";
+      document.getElementById("modal-root").innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-panel">
+            <div class="modal-header">
+              <h3>💾 Backup & Restore</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <p style="font-size:0.85rem; color:var(--ink-cocoa); margin-bottom:14px;">
+              All your recipes, pantry prices, and quotes live 100% locally in this browser. Download a <code>.json</code> backup anytime to keep your data safe or transfer it to another device.
+            </p>
+            <div style="background:var(--bg-cream); border:1px solid var(--border-warm); border-radius:10px; padding:12px; font-size:0.82rem; margin-bottom:16px;">
+              Last backup: <strong class="mono">${esc(lastStr)}</strong>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button class="btn btn-primary" onclick="downloadBackupNow()">⬇ Download Backup (.json)</button>
+              <label class="btn">
+                ⬆ Restore from Backup (.json)
+                <input type="file" accept=".json" style="display:none;" onchange="restoreBackupFile(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadBackupNow() {
+      state.lastBackupAt = Date.now();
+      saveState(false);
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pantrymargin-backup-${new Date().toISOString().split("T")[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      renderChrome();
+      showToast("Backup downloaded!", "success");
+    }
+
+    function dismissBackupReminder() {
+      state.backupReminderDismissedAt = Date.now();
+      saveState(false);
+      renderChrome();
+    }
+
+    function restoreBackupFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.pantry) || !Array.isArray(parsed.recipes)) {
+            throw new Error("Invalid backup file");
+          }
+          state = { ...createDefaultState(), ...parsed };
+          saveState(false);
+          closeModal();
+          renderApp();
+          showToast("Backup restored successfully!", "success");
+        } catch (err) {
+          showToast("Invalid backup file. Please choose a valid PantryMargin .json file.", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openHelpModal() {
+      document.getElementById("modal-root").innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal-panel">
+            <div class="modal-header">
+              <h3>❓ Help, Privacy & Legal</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px; font-size:0.84rem;">
+              <div>
+                <strong>Quick How-To Guide</strong>
+                <p style="color:var(--ink-cocoa); margin-top:2px;">1) Update your grocery prices in <strong>Master Pantry</strong>. 2) Cost your recipes and check your <strong>True Effective Hourly Wage</strong>. 3) Scale market days in <strong>Batch Scaler</strong>, draft labels in <strong>Label Studio</strong>, and send quotes in <strong>Quote & Invoice</strong>.</p>
+              </div>
+              <div>
+                <strong>Privacy Policy</strong>
+                <p style="color:var(--ink-cocoa); margin-top:2px;">PantryMargin stores 100% of your bakery data locally in your web browser. We use zero tracking, zero cookies, and zero external servers—the only network request ever made is verifying your optional Polar.sh Pro license key.</p>
+              </div>
+              <div class="legal-box">
+                <strong>Legal & Allergen Liability Disclaimer</strong>
+                <p style="margin-top:4px;">PantryMargin is a drafting and estimation tool only. It is not legal, tax, or food-safety advice. You are solely responsible for verifying all ingredients, sub-ingredients, allergens, cross-contact risks, net weights, and local cottage food laws before selling.</p>
+              </div>
+              <div>
+                <strong>14-Day No-Questions-Asked Refund Policy</strong>
+                <p style="color:var(--ink-cocoa); margin-top:2px;">Not loving Lifetime Pro? Email us within 14 days of purchase and we'll issue a full refund via Polar.sh—no hassle.</p>
+              </div>
+              <div>
+                <strong>Direct Support</strong>
+                <p style="color:var(--ink-cocoa); margin-top:2px;">Questions or feedback? Email <a href="mailto:${esc(APP_CONFIG.supportEmail)}" style="color:var(--accent-terracotta); font-weight:700;">${esc(APP_CONFIG.supportEmail)}</a>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /***************************************************************************
+     * 15. INITIALIZATION & ?key= AUTO-ACTIVATION
+     ***************************************************************************/
+    document.addEventListener("DOMContentLoaded", async () => {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          saveState(false);
+          renderApp();
+        });
+      });
+
+      document.getElementById("currency-select").addEventListener("change", (e) => {
+        state.currencySymbol = e.target.value;
+        saveState(false);
+        renderApp();
+      });
+
+      document.getElementById("btn-backup").addEventListener("click", openBackupModal);
+      document.getElementById("btn-help").addEventListener("click", openHelpModal);
+      document.getElementById("btn-upgrade").addEventListener("click", () => openUpgradeModal());
+
+      renderApp();
+
+      // Auto-activate if ?key=... or ?license_key=... is in URL
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlKey = params.get("key") || params.get("license_key");
+        if (urlKey) {
+          const cleanUrl = window.location.pathname + window.location.hash;
+          window.history.replaceState({}, document.title, cleanUrl);
+          if (!isPro()) {
+            const res = await validatePolarLicense(urlKey, false);
+            if (res.ok) {
+              renderApp();
+              showToast(res.message, "success");
+            } else {
+              openUpgradeModal(res.message, urlKey);
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Offline-safe background re-check (>7 days)
+      runOfflineSafeBackgroundCheck();
+    });
+  </script>
+</body>
+</html>
