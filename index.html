@@ -17,44 +17,49 @@
   <meta name="twitter:description" content="Offline-first home bakery costing, true hourly wage calculator, allergen label drafting & farmers' market planner. Free 7-day Pro trial, then NZ$19 once." />
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS — HIGH-CONTRAST BURNT ORANGE & ARTISAN CREAM (ZERO BLACK)
+       1. DESIGN TOKENS — MODERN ARTISAN BAKERY APP (BURNT ORANGE & CREAM)
        ========================================================================= */
     :root {
       --brand: #A8380D;
+      --brand-light: #C44716;
       --brand-hover: #8E2E0A;
       --accent: #C2410C;
       --cream: #FFFBF7;
       --peach: #FFF3E8;
+      --peach-soft: #FFF7F0;
       --peach-hover: #FDE6D4;
       --paper: #FFFFFF;
-      --border: #EED8C7;
-      --border-input: #D9B99F;
+      --border: rgba(61, 26, 12, 0.10);
+      --border-strong: rgba(61, 26, 12, 0.16);
+      --border-input: #DFC3AC;
 
       --ink: #3D1A0C;
       --ink-body: #5C2A14;
-      --ink-muted: #7A442A;
+      --ink-muted: #7D4A31;
 
       --sage: #1F6B48;
+      --sage-light: #267F56;
       --sage-bg: #EAF7F0;
       --amber: #9A5404;
       --amber-bg: #FEF6E6;
       --crimson: #B42318;
       --crimson-bg: #FEECEB;
 
-      --shadow-xs: 0 1px 3px rgba(61, 26, 12, 0.08);
-      --shadow-card: 0 6px 22px rgba(61, 26, 12, 0.08);
-      --shadow-lift: 0 14px 36px rgba(61, 26, 12, 0.12);
-      --shadow-pro: 0 16px 40px rgba(168, 56, 13, 0.22);
-      --shadow-modal: 0 24px 64px rgba(61, 26, 12, 0.28);
+      --shadow-xs: 0 1px 2px rgba(61, 26, 12, 0.05), 0 2px 6px rgba(61, 26, 12, 0.04);
+      --shadow-card: 0 2px 6px rgba(61, 26, 12, 0.04), 0 10px 26px rgba(61, 26, 12, 0.06);
+      --shadow-lift: 0 8px 28px rgba(61, 26, 12, 0.10);
+      --shadow-pro: 0 14px 36px rgba(168, 56, 13, 0.22);
+      --shadow-btn: 0 4px 14px rgba(168, 56, 13, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --shadow-modal: 0 24px 64px rgba(61, 26, 12, 0.30);
 
-      --r-sm: 10px;
-      --r-md: 14px;
-      --r-lg: 18px;
+      --r-sm: 12px;
+      --r-md: 16px;
+      --r-lg: 20px;
       --r-xl: 24px;
 
       --font-display: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      --sidebar-w: 240px;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --sidebar-w: 244px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -64,8 +69,9 @@
       background: var(--cream);
       color: var(--ink-body);
       font-family: var(--font-sans);
-      line-height: 1.55;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       min-height: 100vh;
       overflow-x: clip;
     }
@@ -89,7 +95,7 @@
     .container { max-width: 1180px; width: 100%; margin: 0 auto; padding: 0 18px; }
 
     /* =========================================================================
-       2. BUTTONS, PILLS, CARDS, INPUTS & STATIC SUMMARY SURFACES
+       2. MODERN APP BUTTONS, CHIPS, SEGMENTED CONTROLS, CARDS & INPUTS
        ========================================================================= */
     .btn {
       display: inline-flex;
@@ -98,100 +104,244 @@
       gap: 7px;
       min-height: 44px;
       padding: 10px 16px;
-      border-radius: var(--r-sm);
+      border-radius: 13px;
       font-size: 0.88rem;
       font-weight: 600;
-      border: 1.5px solid var(--border-input);
+      line-height: 1.2;
+      letter-spacing: -0.005em;
+      border: 1px solid var(--border-strong);
       background: var(--paper);
       color: var(--ink);
       text-decoration: none;
       white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 1px 2px rgba(61, 26, 12, 0.05), 0 2px 5px rgba(61, 26, 12, 0.03);
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn:hover { background: var(--peach-hover); border-color: var(--accent); }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn:hover { background: var(--peach-soft); border-color: rgba(168, 56, 13, 0.35); }
+    .btn:active { transform: scale(0.965); box-shadow: 0 1px 2px rgba(61, 26, 12, 0.06); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; box-shadow: none; }
 
     .btn-primary {
-      background: var(--brand);
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
       border-color: var(--brand);
       color: #FFFFFF;
-      box-shadow: 0 3px 12px rgba(168, 56, 13, 0.28);
+      font-weight: 700;
+      box-shadow: var(--shadow-btn);
     }
-    .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+    .btn-primary:hover {
+      background: linear-gradient(180deg, var(--brand) 0%, var(--brand-hover) 100%);
+      border-color: var(--brand-hover);
+    }
+    .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(168, 56, 13, 0.26); }
+
+    .btn-soft {
+      background: var(--peach);
+      border-color: rgba(168, 56, 13, 0.18);
+      color: var(--brand);
+      font-weight: 700;
+      box-shadow: none;
+    }
+    .btn-soft:hover { background: var(--peach-hover); border-color: rgba(168, 56, 13, 0.32); }
 
     .btn-white {
       background: #FFFFFF;
-      border-color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.9);
       color: var(--brand);
       font-weight: 700;
+      box-shadow: 0 2px 10px rgba(61, 26, 12, 0.16);
     }
     .btn-white:hover { background: var(--peach); border-color: var(--peach); }
 
     .btn-ghost-white {
       background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.45);
+      border-color: rgba(255, 255, 255, 0.32);
       color: #FFFFFF;
       font-weight: 700;
+      box-shadow: none;
+      backdrop-filter: blur(8px);
     }
-    .btn-ghost-white:hover { background: rgba(255, 255, 255, 0.26); border-color: #FFFFFF; }
+    .btn-ghost-white:hover { background: rgba(255, 255, 255, 0.26); border-color: rgba(255, 255, 255, 0.6); }
 
-    .btn-sage { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
+    .btn-sage {
+      background: linear-gradient(180deg, var(--sage-light) 0%, var(--sage) 100%);
+      border-color: var(--sage);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(31, 107, 72, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
     .btn-sage:hover { background: #175438; border-color: #175438; }
 
     .btn-pro-pill {
       background: var(--sage-bg);
-      border-color: rgba(31, 107, 72, 0.4);
+      border-color: rgba(31, 107, 72, 0.32);
       color: var(--sage);
       border-radius: 999px;
       font-weight: 700;
+      box-shadow: 0 2px 8px rgba(31, 107, 72, 0.14);
     }
     .btn-trial-pill {
       background: var(--amber-bg);
-      border-color: rgba(154, 84, 4, 0.42);
+      border-color: rgba(154, 84, 4, 0.34);
       color: var(--amber);
       border-radius: 999px;
       font-weight: 700;
+      box-shadow: 0 2px 8px rgba(154, 84, 4, 0.14);
     }
-    .btn-danger { color: var(--crimson); border-color: rgba(180, 35, 24, 0.35); background: #FFFFFF; }
-    .btn-danger:hover { background: var(--crimson-bg); }
+    .btn-danger {
+      color: var(--crimson);
+      border-color: rgba(180, 35, 24, 0.22);
+      background: #FFF9F8;
+      box-shadow: none;
+    }
+    .btn-danger:hover { background: var(--crimson-bg); border-color: rgba(180, 35, 24, 0.4); }
 
-    .btn-sm { min-height: 38px; padding: 7px 12px; font-size: 0.8rem; gap: 5px; }
-    .btn-lg { min-height: 50px; padding: 13px 22px; font-size: 0.95rem; border-radius: 12px; }
-    .btn-icon { width: 44px; height: 44px; padding: 0; flex-shrink: 0; }
+    .btn-sm { min-height: 40px; padding: 8px 13px; font-size: 0.82rem; border-radius: 11px; gap: 6px; }
+    .btn-lg { min-height: 52px; padding: 14px 22px; font-size: 0.96rem; border-radius: 15px; }
+    .btn-icon { width: 42px; height: 42px; padding: 0; border-radius: 12px; flex-shrink: 0; }
+    .btn-pill { border-radius: 999px; }
+
+    /* Horizontal scroll pill bar (modern mobile app tab/filter strip) */
+    .h-scroll-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      margin: 0 -2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .h-scroll-bar::-webkit-scrollbar { display: none; }
+    .h-scroll-bar > * { flex-shrink: 0; }
+
+    /* Modern segmented control (3-up pill switcher) */
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--peach);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .seg-btn {
+      min-height: 40px;
+      padding: 7px 6px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+    .seg-btn:active { transform: scale(0.97); }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--brand);
+      box-shadow: 0 2px 8px rgba(61, 26, 12, 0.10);
+    }
+
+    /* Modern interactive allergen toggle chips (no clunky checkboxes!) */
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .toggle-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-body);
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }
+    .toggle-chip input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+    .toggle-chip:active { transform: scale(0.96); }
+    .toggle-chip.checked,
+    .toggle-chip:has(input:checked) {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(168, 56, 13, 0.22);
+    }
+
+    /* Tactile price preset cards */
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .preset-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+      min-height: 62px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--cream);
+      color: var(--ink);
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .preset-card:hover { background: var(--peach); border-color: rgba(168, 56, 13, 0.35); }
+    .preset-card:active { transform: scale(0.97); }
+    .preset-card.active {
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-btn);
+    }
+    .preset-card .preset-lbl { font-size: 0.72rem; font-weight: 600; opacity: 0.85; }
+    .preset-card .preset-val { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
+      gap: 5px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       background: var(--peach);
       color: var(--ink-muted);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(168, 56, 13, 0.14);
+      max-width: 100%;
     }
-    .pill-brand { background: var(--peach); color: var(--brand); border-color: rgba(168, 56, 13, 0.35); }
-    .pill-sage { background: var(--sage-bg); color: var(--sage); border-color: rgba(31, 107, 72, 0.32); }
-    .pill-amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(154, 84, 4, 0.35); }
-    .pill-crimson { background: var(--crimson-bg); color: var(--crimson); border-color: rgba(180, 35, 24, 0.32); }
+    .pill-brand { background: var(--peach); color: var(--brand); border-color: rgba(168, 56, 13, 0.25); }
+    .pill-sage { background: var(--sage-bg); color: var(--sage); border-color: rgba(31, 107, 72, 0.25); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(154, 84, 4, 0.28); }
+    .pill-crimson { background: var(--crimson-bg); color: var(--crimson); border-color: rgba(180, 35, 24, 0.26); }
 
     .pro-badge {
       display: inline-flex;
       align-items: center;
       gap: 3px;
       padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.64rem;
-      font-weight: 700;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
       background: var(--peach);
       color: var(--brand);
-      border: 1px solid rgba(168, 56, 13, 0.32);
+      border: 1px solid rgba(168, 56, 13, 0.25);
     }
 
     .card {
@@ -200,37 +350,49 @@
       border-radius: var(--r-lg);
       box-shadow: var(--shadow-card);
       padding: 20px;
+      min-width: 0;
     }
     .summary-surface {
       background: var(--peach);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(168, 56, 13, 0.12);
       border-radius: var(--r-lg);
       padding: 18px;
+      min-width: 0;
     }
 
     .field-label {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
+      letter-spacing: 0.02em;
       color: var(--ink-muted);
       margin-bottom: 5px;
     }
     .input, .select, .textarea {
       width: 100%;
-      min-height: 44px;
-      padding: 9px 12px;
+      min-height: 46px;
+      padding: 10px 13px;
       border: 1.5px solid var(--border-input);
-      border-radius: var(--r-sm);
-      background: #FFFFFF;
-      font-size: 0.9rem;
+      border-radius: 12px;
+      background: #FFFDFB;
+      font-size: 0.92rem;
       color: var(--ink);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
-    .textarea { min-height: 76px; resize: vertical; }
+    .select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237D4A31' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      padding-right: 34px;
+    }
+    .textarea { min-height: 82px; resize: vertical; }
     .input:focus, .select:focus, .textarea:focus {
       outline: none;
+      background: #FFFFFF;
       border-color: var(--brand);
-      box-shadow: 0 0 0 3px rgba(168, 56, 13, 0.18);
+      box-shadow: 0 0 0 3.5px rgba(168, 56, 13, 0.15);
     }
 
     input[type="range"] {
@@ -239,59 +401,74 @@
       width: 100%;
       height: 8px;
       border-radius: 999px;
-      background: var(--border-input);
+      background: linear-gradient(90deg, var(--peach-hover) 0%, #DFC3AC 100%);
       outline: none;
+      cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: var(--brand);
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
       border: 3px solid #FFFFFF;
-      box-shadow: 0 2px 8px rgba(61, 26, 12, 0.28);
+      box-shadow: 0 3px 10px rgba(61, 26, 12, 0.30);
       cursor: pointer;
+      transition: transform 0.12s ease;
     }
+    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
     input[type="range"]::-moz-range-thumb {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: var(--brand);
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
       border: 3px solid #FFFFFF;
-      box-shadow: 0 2px 8px rgba(61, 26, 12, 0.28);
+      box-shadow: 0 3px 10px rgba(61, 26, 12, 0.30);
       cursor: pointer;
     }
 
     .stepper {
       display: inline-flex;
       align-items: center;
-      border: 1.5px solid var(--border-input);
-      border-radius: var(--r-sm);
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
       background: #FFFFFF;
-      overflow: hidden;
+      box-shadow: var(--shadow-xs);
     }
     .stepper button {
       border: none;
       background: var(--peach);
-      color: var(--ink);
-      width: 44px;
-      height: 44px;
-      font-weight: 700;
+      color: var(--brand);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      font-weight: 800;
       font-size: 1.15rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.1s ease, background 0.15s ease;
     }
     .stepper button:hover { background: var(--peach-hover); }
+    .stepper button:active { transform: scale(0.92); }
     .stepper span {
-      min-width: 52px;
+      min-width: 46px;
       text-align: center;
       font-size: 0.9rem;
-      font-weight: 700;
-      padding: 0 8px;
+      font-weight: 800;
+      padding: 0 6px;
       color: var(--ink);
     }
+
+    /* Responsive utility rows */
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .action-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .mini-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .recipe-actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
     /* =========================================================================
        3. LANDING PAGE
@@ -300,35 +477,36 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: var(--brand);
+      background: linear-gradient(135deg, #B84214 0%, #992F08 100%);
       color: #FFFFFF;
-      border-bottom: 2px solid var(--brand-hover);
-      box-shadow: 0 4px 16px rgba(168, 56, 13, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 18px rgba(168, 56, 13, 0.22);
     }
     .landing-nav-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      min-height: 68px;
+      gap: 8px;
+      min-height: 64px;
       padding: 8px 0;
     }
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       background: none;
       border: none;
       padding: 0;
       text-decoration: none;
       text-align: left;
       min-height: 44px;
+      min-width: 0;
     }
     .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--brand);
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -339,15 +517,16 @@
     .landing-nav .brand-mark,
     .mobile-header .brand-mark {
       background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.30);
       box-shadow: none;
     }
     .brand-text {
       font-family: var(--font-display);
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--ink);
+      white-space: nowrap;
     }
     .landing-nav .brand-text,
     .mobile-header .brand-text { color: #FFFFFF; }
@@ -357,7 +536,7 @@
       text-decoration: none;
       color: #FFFFFF;
       font-size: 0.88rem;
-      font-weight: 700;
+      font-weight: 600;
       padding: 8px 13px;
       border-radius: 999px;
       transition: background 0.15s ease;
@@ -367,42 +546,45 @@
 
     .nav-currency {
       background: rgba(255, 255, 255, 0.16);
-      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       color: #FFFFFF;
-      border-radius: var(--r-sm);
-      min-height: 38px;
-      padding: 5px 8px;
-      font-size: 0.8rem;
+      border-radius: 999px;
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
       font-weight: 700;
+      flex-shrink: 0;
     }
     .nav-currency option { color: var(--ink); background: #FFFFFF; }
+    .nav-open-label-full { display: inline; }
+    .nav-open-label-short { display: none; }
 
-    .hero { padding: 50px 0 36px; text-align: center; }
+    .hero { padding: 48px 0 36px; text-align: center; }
     .hero h1 {
-      font-size: clamp(2.05rem, 5vw, 3.45rem);
+      font-size: clamp(2rem, 5.2vw, 3.45rem);
       max-width: 820px;
-      margin: 16px auto 20px;
+      margin: 14px auto 20px;
       font-weight: 700;
     }
     .hero-bullets {
       list-style: none;
-      padding: 18px 22px;
-      margin: 0 auto 26px;
+      padding: 18px 20px;
+      margin: 0 auto 24px;
       max-width: 740px;
       text-align: left;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: var(--r-lg);
-      box-shadow: var(--shadow-xs);
+      box-shadow: var(--shadow-card);
     }
     .hero-bullets li {
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       color: var(--ink-body);
     }
     .hero-bullets li strong { color: var(--ink); }
@@ -410,14 +592,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
     .proof-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: 12px;
       max-width: 880px;
       margin: 0 auto;
     }
@@ -430,16 +612,16 @@
       box-shadow: var(--shadow-xs);
     }
 
-    .section { padding: 50px 0; }
-    .section-head { text-align: center; max-width: 680px; margin: 0 auto 26px; }
-    .section-head h2 { font-size: clamp(1.65rem, 3.4vw, 2.3rem); margin: 10px 0 8px; }
-    .section-head p { color: var(--ink-muted); font-size: 0.95rem; }
+    .section { padding: 48px 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 24px; }
+    .section-head h2 { font-size: clamp(1.55rem, 3.6vw, 2.3rem); margin: 10px 0 8px; }
+    .section-head p { color: var(--ink-muted); font-size: 0.93rem; }
 
     .showcase-tabs {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
-      padding: 4px 2px 16px;
+      padding: 4px 2px 14px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -447,55 +629,56 @@
     @media (min-width: 760px) { .showcase-tabs { justify-content: center; } }
     .showcase-tab {
       flex-shrink: 0;
-      min-height: 46px;
-      padding: 10px 18px;
+      min-height: 44px;
+      padding: 9px 16px;
       border-radius: 999px;
-      border: 1.5px solid var(--border-input);
+      border: 1px solid var(--border-strong);
       background: var(--paper);
       color: var(--ink);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       box-shadow: var(--shadow-xs);
       transition: all 0.15s ease;
     }
-    .showcase-tab:hover { background: var(--peach-hover); transform: translateY(-1px); }
+    .showcase-tab:hover { background: var(--peach-soft); }
+    .showcase-tab:active { transform: scale(0.96); }
     .showcase-tab.active {
-      background: var(--brand);
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
       border-color: var(--brand);
       color: #FFFFFF;
-      box-shadow: var(--shadow-card);
+      box-shadow: var(--shadow-btn);
     }
     .showcase-stage {
       background: var(--paper);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: var(--r-xl);
       box-shadow: var(--shadow-lift);
-      padding: 26px;
+      padding: 24px;
       max-width: 980px;
       margin: 0 auto;
     }
 
     .compare-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: 16px;
       max-width: 920px;
-      margin: 0 auto 24px;
+      margin: 0 auto 22px;
     }
     .compare-card-muted {
       background: var(--peach);
-      border: 1.5px solid var(--border-input);
+      border: 1px solid var(--border-strong);
       border-radius: var(--r-xl);
-      padding: 24px;
+      padding: 22px;
     }
     .compare-card-win {
-      background: var(--brand);
-      border: 2.5px solid var(--accent);
+      background: linear-gradient(145deg, #B94315 0%, #8E2E0A 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: var(--r-xl);
-      padding: 24px;
+      padding: 22px;
       color: #FFFFFF;
       box-shadow: var(--shadow-pro);
     }
@@ -507,47 +690,48 @@
       border-radius: var(--r-xl);
       box-shadow: var(--shadow-card);
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       max-width: 980px;
       margin: 0 auto;
     }
     table.compare-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 620px;
-      font-size: 0.88rem;
+      min-width: 580px;
+      font-size: 0.87rem;
       text-align: left;
     }
     table.compare-table th, table.compare-table td {
-      padding: 13px 16px;
+      padding: 13px 15px;
       border-bottom: 1px solid var(--border);
     }
     table.compare-table th {
       background: var(--peach);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--ink);
       font-weight: 700;
     }
     table.compare-table th.col-pm, table.compare-table td.col-pm {
-      background: rgba(168, 56, 13, 0.07);
+      background: rgba(168, 56, 13, 0.06);
       font-weight: 700;
       color: var(--brand);
     }
 
     .pricing-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: 20px;
       max-width: 880px;
       margin: 0 auto;
       align-items: stretch;
     }
     .pricing-card {
       background: var(--paper);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--r-xl);
-      padding: 28px;
+      padding: 26px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
@@ -556,19 +740,19 @@
       position: relative;
     }
     .pricing-card.featured {
-      border: 2.5px solid var(--brand);
+      border: 2px solid var(--brand);
       box-shadow: var(--shadow-pro);
     }
     .floating-badge {
       position: absolute;
-      top: -14px;
+      top: -13px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--brand);
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
       color: #FFFFFF;
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       padding: 5px 14px;
       border-radius: 999px;
@@ -582,39 +766,39 @@
     .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
     .faq-item {
       background: var(--paper);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--r-md);
       overflow: hidden;
+      box-shadow: var(--shadow-xs);
       transition: border-color 0.15s ease;
     }
     .faq-item.open { border-color: var(--brand); }
     .faq-q {
       width: 100%;
-      min-height: 58px;
+      min-height: 56px;
       background: none;
       border: none;
-      padding: 15px 18px;
+      padding: 14px 16px;
       text-align: left;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
     .faq-q:hover { background: var(--cream); }
     .faq-icon-circle {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: var(--peach);
-      border: 1px solid var(--border-input);
-      color: var(--ink);
+      color: var(--brand);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       line-height: 1;
       flex-shrink: 0;
@@ -622,20 +806,19 @@
     }
     .faq-item.open .faq-icon-circle {
       background: var(--brand);
-      border-color: var(--brand);
       color: #FFFFFF;
     }
-    .faq-a { padding: 0 18px 18px; font-size: 0.9rem; color: var(--ink-body); line-height: 1.6; display: none; }
+    .faq-a { padding: 0 16px 16px; font-size: 0.89rem; color: var(--ink-body); line-height: 1.6; display: none; }
     .faq-item.open .faq-a { display: block; }
 
     /* =========================================================================
-       4. STUDIO WORKSPACE SHELL
+       4. STUDIO WORKSPACE SHELL & NATIVE MOBILE CHROME
        ========================================================================= */
     .studio-shell { display: flex; min-height: 100vh; }
     .studio-sidebar {
       width: var(--sidebar-w);
       background: var(--peach);
-      border-right: 1.5px solid var(--border);
+      border-right: 1px solid var(--border);
       position: fixed;
       top: 0;
       bottom: 0;
@@ -655,7 +838,7 @@
       border: none;
       background: transparent;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--ink-body);
@@ -668,10 +851,10 @@
     }
     .sidebar-item:hover { background: var(--peach-hover); color: var(--ink); }
     .sidebar-item.active {
-      background: var(--brand);
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
       color: #FFFFFF;
       font-weight: 700;
-      box-shadow: 0 3px 10px rgba(168, 56, 13, 0.24);
+      box-shadow: var(--shadow-btn);
     }
     .sidebar-item.active .pro-badge {
       background: rgba(255, 255, 255, 0.22);
@@ -685,7 +868,7 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px));
     }
     @media (min-width: 861px) {
       .studio-main-wrap { margin-left: var(--sidebar-w); padding-bottom: 36px; }
@@ -696,9 +879,9 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 251, 247, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 251, 247, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 10px 22px;
       align-items: center;
@@ -712,78 +895,100 @@
       position: sticky;
       top: 0;
       z-index: 45;
-      background: var(--brand);
+      background: linear-gradient(135deg, #B84214 0%, #992F08 100%);
       color: #FFFFFF;
-      border-bottom: 1.5px solid var(--brand-hover);
-      padding: 8px 14px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      height: 58px;
+      min-height: 58px;
+      box-shadow: 0 2px 12px rgba(61, 26, 12, 0.14);
     }
     @media (min-width: 861px) { .mobile-header { display: none; } }
 
     .mobile-kpi-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
       position: sticky;
       top: 58px;
       z-index: 42;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 253, 251, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      padding: 8px 10px;
-      box-shadow: 0 4px 12px rgba(61, 26, 12, 0.06);
+      padding: 8px 8px;
+      box-shadow: 0 4px 14px rgba(61, 26, 12, 0.05);
     }
     @media (min-width: 861px) { .mobile-kpi-strip { display: none; } }
-    .mkpi-cell { text-align: center; }
-    .mkpi-lbl { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-muted); }
-    .mkpi-val { font-size: 0.9rem; font-weight: 800; margin-top: 1px; color: var(--ink); }
+    .mkpi-cell {
+      text-align: center;
+      padding: 2px 4px;
+      border-right: 1px solid var(--border);
+    }
+    .mkpi-cell:last-child { border-right: none; }
+    .mkpi-lbl { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    .mkpi-val { font-size: 0.92rem; font-weight: 800; margin-top: 2px; color: var(--ink); letter-spacing: -0.01em; }
 
+    /* Native Glassmorphic Bottom Navigation Bar */
     .mobile-tabbar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 55;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1.5px solid var(--border);
+      background: rgba(255, 252, 249, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -4px 20px rgba(61, 26, 12, 0.08);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -6px 24px rgba(61, 26, 12, 0.08);
     }
     @media (min-width: 861px) { .mobile-tabbar { display: none; } }
     .mobile-tab-btn {
       border: none;
       background: none;
-      min-height: 50px;
-      padding: 4px 2px;
+      min-height: 52px;
+      padding: 3px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
       color: var(--ink-muted);
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+    .mobile-tab-btn:active { transform: scale(0.92); }
+    .mobile-tab-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 30px;
+      border-radius: 999px;
+      transition: background 0.18s ease, transform 0.18s ease;
     }
     .mobile-tab-btn.active { color: var(--brand); font-weight: 800; }
+    .mobile-tab-btn.active .mobile-tab-icon {
+      background: var(--peach-hover);
+      color: var(--brand);
+    }
 
-    .studio-body { padding: 18px 16px 28px; max-width: 1260px; width: 100%; margin: 0 auto; }
+    .studio-body { padding: 16px 14px 28px; max-width: 1260px; width: 100%; margin: 0 auto; }
     @media (min-width: 861px) { .studio-body { padding: 24px 24px 36px; } }
 
-    .grid-2col { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    .grid-2col { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
     @media (min-width: 1020px) {
-      .grid-2col { grid-template-columns: 1.15fr 0.85fr; }
+      .grid-2col { grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
       .grid-2col.left-narrow { grid-template-columns: 0.92fr 1.08fr; }
     }
     .sticky-col { position: static; }
     @media (min-width: 1020px) { .sticky-col { position: sticky; top: 76px; } }
-    .grid-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; }
+    .grid-fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    @media (min-width: 600px) { .grid-fields { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; } }
 
     .kpi-grid {
       display: grid;
@@ -791,18 +996,22 @@
       gap: 10px;
       margin-bottom: 16px;
     }
-    @media (min-width: 760px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
+    .kpi-grid.cols-3-mobile-hero > :first-child { grid-column: 1 / -1; }
+    @media (min-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .kpi-grid.cols-3-mobile-hero > :first-child { grid-column: auto; }
+    }
     .kpi-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 760px) { .kpi-grid.cols-4 { grid-template-columns: repeat(4, 1fr); } }
     .kpi-card {
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: var(--r-md);
-      padding: 14px 16px;
+      padding: 14px 15px;
       box-shadow: var(--shadow-xs);
     }
-    .kpi-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
-    .kpi-val { font-size: 1.32rem; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    .kpi-val { font-size: 1.28rem; font-weight: 800; margin-top: 4px; color: var(--ink); letter-spacing: -0.02em; }
 
     .desktop-only { display: none; }
     .mobile-only { display: block; }
@@ -815,17 +1024,17 @@
 
     table.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.86rem; }
     table.data-table th {
-      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--ink-muted); padding: 10px 8px; border-bottom: 1.5px solid var(--border); font-weight: 700;
+      font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--ink-muted); padding: 10px 8px; border-bottom: 1px solid var(--border-strong); font-weight: 700;
     }
     table.data-table td { padding: 9px 8px; border-bottom: 1px solid #F6E9DC; vertical-align: middle; }
     table.data-table tr:last-child td { border-bottom: none; }
 
     .m-stack-card {
-      background: var(--peach);
+      background: var(--peach-soft);
       border: 1px solid var(--border);
       border-radius: var(--r-md);
-      padding: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -833,51 +1042,58 @@
 
     .alert-banner {
       border-radius: var(--r-md);
-      padding: 14px 16px;
-      font-size: 0.88rem;
+      padding: 13px 15px;
+      font-size: 0.86rem;
       font-weight: 600;
+      line-height: 1.45;
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      border: 1.5px solid transparent;
+      border: 1px solid transparent;
     }
-    .alert-crimson { background: var(--crimson-bg); border-color: rgba(180, 35, 24, 0.35); color: var(--crimson); }
-    .alert-amber { background: var(--amber-bg); border-color: rgba(154, 84, 4, 0.35); color: var(--amber); }
-    .alert-sage { background: var(--sage-bg); border-color: rgba(31, 107, 72, 0.35); color: var(--sage); }
+    .alert-banner svg { flex-shrink: 0; margin-top: 2px; }
+    .alert-crimson { background: var(--crimson-bg); border-color: rgba(180, 35, 24, 0.25); color: var(--crimson); }
+    .alert-amber { background: var(--amber-bg); border-color: rgba(154, 84, 4, 0.26); color: var(--amber); }
+    .alert-sage { background: var(--sage-bg); border-color: rgba(31, 107, 72, 0.25); color: var(--sage); }
 
-    .wage-hero { border-radius: var(--r-lg); padding: 20px; border: 1.5px solid var(--border); }
-    .wage-hero.tone-red { background: var(--crimson-bg); border-color: rgba(180, 35, 24, 0.35); color: var(--crimson); }
-    .wage-hero.tone-amber { background: var(--amber-bg); border-color: rgba(154, 84, 4, 0.38); color: var(--amber); }
-    .wage-hero.tone-sage { background: var(--sage-bg); border-color: rgba(31, 107, 72, 0.35); color: var(--sage); }
-    .wage-hero.tone-deep { background: #D7F3E3; border-color: rgba(31, 107, 72, 0.48); color: #145034; }
-    .gauge-track { height: 10px; border-radius: 999px; background: rgba(61, 26, 12, 0.14); overflow: hidden; margin: 12px 0 8px; }
+    .wage-hero { border-radius: var(--r-lg); padding: 20px; border: 1px solid var(--border); box-shadow: var(--shadow-xs); }
+    .wage-hero.tone-red { background: var(--crimson-bg); border-color: rgba(180, 35, 24, 0.28); color: var(--crimson); }
+    .wage-hero.tone-amber { background: var(--amber-bg); border-color: rgba(154, 84, 4, 0.30); color: var(--amber); }
+    .wage-hero.tone-sage { background: var(--sage-bg); border-color: rgba(31, 107, 72, 0.28); color: var(--sage); }
+    .wage-hero.tone-deep { background: #D7F3E3; border-color: rgba(31, 107, 72, 0.40); color: #145034; }
+    .gauge-track { height: 10px; border-radius: 999px; background: rgba(61, 26, 12, 0.12); overflow: hidden; margin: 12px 0 8px; }
     .gauge-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
 
     .advisor-chip {
-      min-height: 44px;
-      border: 1.5px solid var(--brand);
-      background: #FFFFFF;
-      border-radius: 12px;
-      padding: 9px 13px;
-      font-size: 0.82rem;
+      min-height: 40px;
+      border: 1px solid rgba(168, 56, 13, 0.25);
+      background: var(--peach-soft);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--brand);
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      box-shadow: var(--shadow-xs);
+      gap: 6px;
       transition: all 0.15s ease;
       text-align: left;
     }
-    .advisor-chip:hover { background: var(--peach); }
-    .advisor-chip.active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .advisor-chip:hover { background: var(--peach-hover); }
+    .advisor-chip:active { transform: scale(0.97); }
+    .advisor-chip.active {
+      background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 100%);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-btn);
+    }
     .advisor-answer {
       margin-top: 12px;
       background: var(--peach);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 0.88rem;
+      border: 1px solid rgba(168, 56, 13, 0.14);
+      border-radius: 14px;
+      padding: 14px 15px;
+      font-size: 0.87rem;
       line-height: 1.55;
       color: var(--ink);
     }
@@ -885,10 +1101,10 @@
     .bakery-sticker {
       background: #FFFFFF;
       border: 1.5px solid var(--ink);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 16px;
       color: var(--ink);
-      box-shadow: 0 6px 18px rgba(61, 26, 12, 0.08);
+      box-shadow: 0 8px 22px rgba(61, 26, 12, 0.08);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -900,9 +1116,9 @@
     .bakery-sticker.style-round {
       border-radius: 50%;
       aspect-ratio: 1 / 1;
-      max-width: 315px;
+      max-width: min(305px, 100%);
       margin: 0 auto;
-      padding: 28px 24px;
+      padding: 26px 22px;
       text-align: center;
       border: 2.5px solid var(--ink);
       outline: 2px solid var(--brand);
@@ -939,21 +1155,21 @@
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: var(--r-lg);
-      padding: 22px;
+      padding: 20px;
       box-shadow: var(--shadow-card);
       overflow: hidden;
     }
 
     /* =========================================================================
-       5. MODALS & TOASTS
+       5. MODALS / BOTTOM SHEETS & TOASTS
        ========================================================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(61, 26, 12, 0.52);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      background: rgba(61, 26, 12, 0.50);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -962,8 +1178,8 @@
     .modal-panel {
       background: #FFFFFF;
       border: 1px solid var(--border);
-      border-radius: 22px;
-      max-width: 560px;
+      border-radius: 24px;
+      max-width: 540px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -972,10 +1188,10 @@
     }
     .sheet-handle {
       display: none;
-      width: 40px;
+      width: 42px;
       height: 5px;
       border-radius: 999px;
-      background: var(--border-input);
+      background: rgba(61, 26, 12, 0.18);
       margin: 0 auto 14px;
     }
     .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -1004,9 +1220,9 @@
 
     #toast-root {
       position: fixed;
-      bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-      left: 16px;
-      right: 16px;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      left: 14px;
+      right: 14px;
       z-index: 120;
       display: flex;
       flex-direction: column;
@@ -1020,18 +1236,19 @@
     .toast {
       pointer-events: auto;
       padding: 12px 16px;
-      border-radius: 12px;
-      background: var(--brand);
+      border-radius: 14px;
+      background: var(--ink);
       color: #FFFFFF;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       box-shadow: var(--shadow-modal);
-      animation: toastIn 0.2s ease;
+      max-width: 100%;
+      animation: toastIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     .toast.success { background: var(--sage); }
     .toast.error { background: var(--crimson); }
     .toast.warn { background: var(--amber); }
-    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
     footer.site-footer {
       border-top: 1px solid var(--border);
@@ -1041,24 +1258,51 @@
       color: var(--ink-muted);
     }
 
+    /* =========================================================================
+       6. DEDICATED MOBILE APP REFINEMENTS (<= 860px & SMALL PHONES <= 480px)
+       ========================================================================= */
     @media (max-width: 860px) {
+      .container { padding: 0 14px; }
       input, select, textarea, .input, .select, .textarea { font-size: 16px !important; }
-      .card { padding: 16px; border-radius: 16px; }
-      .showcase-stage { padding: 16px; border-radius: 18px; }
+      .card { padding: 16px; border-radius: 18px; }
+      .summary-surface { padding: 14px; border-radius: 16px; }
+      .showcase-stage { padding: 16px; border-radius: 20px; }
+      .invoice-paper { padding: 15px; border-radius: 16px; }
+      .hero { padding: 28px 0 24px; }
+      .hero-bullets { padding: 14px 15px; gap: 10px; }
+      .hero-bullets li { font-size: 0.88rem; }
+      .section { padding: 34px 0; }
+      .pricing-card { padding: 22px 18px; border-radius: 20px; }
+      .compare-card-muted, .compare-card-win { padding: 18px; border-radius: 20px; }
+      .mobile-full { width: 100% !important; }
+      .btn-wrap-mobile { white-space: normal; text-align: center; }
+      .pantry-search-input { max-width: 100% !important; }
       .modal-backdrop { align-items: flex-end; padding: 0; }
       .modal-panel {
-        border-radius: 24px 24px 0 0;
+        border-radius: 28px 28px 0 0;
         max-width: 100%;
         max-height: 90dvh;
-        padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
-        animation: sheetUp 0.22s ease;
+        padding: 12px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+        animation: sheetUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       .sheet-handle { display: block; }
-      @keyframes sheetUp { from { transform: translateY(32px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+      @keyframes sheetUp { from { transform: translateY(36px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+    }
+
+    @media (max-width: 520px) {
+      .nav-open-label-full { display: none; }
+      .nav-open-label-short { display: inline; }
+      .landing-nav .brand-text { font-size: 1.08rem; }
+      .landing-nav .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+      .hero-cta { flex-direction: column; width: 100%; }
+      .hero-cta > .btn { width: 100%; }
+      .mini-stat-grid { grid-template-columns: 1fr; }
+      .kpi-val { font-size: 1.18rem; }
+      .advisor-chip { border-radius: 14px; width: 100%; }
     }
 
     /* =========================================================================
-       6. STRICT @media print ENGINE
+       7. STRICT @media print ENGINE
        ========================================================================= */
     #print-stage { display: none; }
     @media print {
@@ -1105,7 +1349,7 @@
      * 1. STORE OWNER CONFIGURATION (ZERO BANK DETAILS, ZERO POLAR.SH)
      ***************************************************************************/
     const SUPPORT_EMAIL = 'pantrymarginhelp@gmail.com';
-    const PUBLIC_VERIFY_JWK = {"kty":"EC","crv":"P-256","x":"zV_gCiDRvK2Dj5w0-xsq1wZL31frgDeKUh22ybmMokA","y":"gE6zosEU7K2nTG2yrT3NxFCNcvqJyRB2SXJBG8XEm2Q","ext":true}; // Linked by PantryMargin Key Studio // <-- PASTE YOUR 1-LINE PUBLIC KEY FROM key-generator.html HERE
+    const PUBLIC_VERIFY_JWK = {"kty":"EC","crv":"P-256","x":"zV_gCiDRvK2Dj5w0-xsq1wZL31frgDeKUh22ybmMokA","y":"gE6zosEU7K2nTG2yrT3NxFCNcvqJyRB2SXJBG8XEm2Q","ext":true}; // <-- PASTE YOUR 1-LINE PUBLIC KEY FROM key-generator.html HERE
     const REVOKED_LIST_URL = './revoked.json';
 
     const FREE_RECIPE_LIMIT = 3;
@@ -1806,7 +2050,7 @@
             '<strong>Inline Grocery Price Editing:</strong> Update butter or flour prices right inside any recipe row.'
           ],
           visual: `
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+            <div class="mini-stat-grid">
               <div class="alert-banner alert-crimson" style="flex-direction:column; gap:3px;">
                 <span style="font-size:0.68rem; text-transform:uppercase;">Underpriced (NZ$2.20)</span>
                 <span class="num" style="font-size:1.35rem; font-weight:800;">NZ$16.20 / hr</span>
@@ -1836,7 +2080,7 @@
             '<strong>4-Category Shopping List:</strong> Groups Dairy & Eggs, Dry & Baking, Flavor & Mix-Ins, and Packaging with check-off boxes.'
           ],
           visual: `
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+            <div class="mini-stat-grid">
               <div class="kpi-card"><div class="kpi-label">Projected Revenue (85%)</div><div class="kpi-val num">NZ$411.40</div></div>
               <div class="kpi-card" style="background:var(--sage-bg);"><div class="kpi-label">Net Take-Home</div><div class="kpi-val num" style="color:var(--sage);">+NZ$216.90</div></div>
             </div>
@@ -1901,14 +2145,14 @@
 
       const cur = previews[showcaseTab] || previews.wage;
       return `
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; align-items:center;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap:22px; align-items:center;">
           <div>
             <span class="pill pill-brand" style="margin-bottom:10px;">${cur.pill}</span>
             <h3 style="font-size:1.4rem; margin-bottom:14px;">${cur.title}</h3>
             <ul class="check-list" style="margin-top:0; margin-bottom:20px;">
               ${cur.bullets.map(b => `<li><span style="color:var(--sage); margin-top:2px;">${ICONS.check}</span><span>${b}</span></li>`).join('')}
             </ul>
-            <button class="btn btn-primary btn-lg" onclick="openStudioAt('${cur.tab}')">${cur.btnLabel} ${ICONS.arrowRight}</button>
+            <button class="btn btn-primary btn-lg mobile-full btn-wrap-mobile" onclick="openStudioAt('${cur.tab}')">${cur.btnLabel} ${ICONS.arrowRight}</button>
           </div>
           <div>${cur.visual}</div>
         </div>
@@ -1940,7 +2184,7 @@
               <select class="nav-currency" aria-label="Currency" onchange="state.currencyCode=this.value; saveState(); renderApp();">
                 ${CURRENCIES.map(c => `<option value="${c.code}" ${c.code === state.currencyCode ? 'selected' : ''}>${c.sym}</option>`).join('')}
               </select>
-              <button class="btn btn-sm btn-white" onclick="openStudioAt('recipes')">Open Free Studio ${ICONS.arrowRight}</button>
+              <button class="btn btn-sm btn-white btn-pill" onclick="openStudioAt('recipes')"><span class="nav-open-label-full">Open Free Studio</span><span class="nav-open-label-short">Open Studio</span> ${ICONS.arrowRight}</button>
             </div>
           </div>
         </header>
@@ -1958,7 +2202,7 @@
               </ul>
               <div class="hero-cta">
                 <button class="btn btn-primary btn-lg" onclick="openStudioAt('recipes')">Launch Free Studio ${ICONS.arrowRight}</button>
-                <a href="#showcase" class="btn btn-lg">See Inside</a>
+                <a href="#showcase" class="btn btn-soft btn-lg">See Inside</a>
               </div>
               <div class="proof-grid">
                 <div class="proof-card">
@@ -2157,13 +2401,14 @@
     ];
 
     function renderStatusBadgeBtn(compact = false) {
+      const compactStyle = compact ? 'min-height:36px;padding:5px 12px;font-size:0.76rem;border-radius:999px;' : 'border-radius:999px;';
       if (licenseState.status === 'lifetime') {
-        return `<button class="btn btn-sm btn-pro-pill" style="${compact ? 'min-height:36px;padding:5px 10px;font-size:0.74rem;' : ''}" onclick="openUpgradeModal()">${ICONS.check} Lifetime Pro ✓</button>`;
+        return `<button class="btn btn-sm btn-pro-pill" style="${compactStyle}" onclick="openUpgradeModal()">${ICONS.check} ${compact ? 'Pro ✓' : 'Lifetime Pro ✓'}</button>`;
       }
       if (licenseState.status === 'trial' && isProActive()) {
-        return `<button class="btn btn-sm btn-trial-pill" style="${compact ? 'min-height:36px;padding:5px 10px;font-size:0.74rem;' : ''}" onclick="openUpgradeModal()">Pro Trial · ${licenseState.daysLeft}d left</button>`;
+        return `<button class="btn btn-sm btn-trial-pill" style="${compactStyle}" onclick="openUpgradeModal()">Trial · ${licenseState.daysLeft}d</button>`;
       }
-      return `<button class="btn btn-sm ${compact ? 'btn-white' : 'btn-primary'}" style="${compact ? 'min-height:36px;padding:5px 10px;font-size:0.74rem;' : ''}" onclick="openUpgradeModal()">Free Tier · Try Pro</button>`;
+      return `<button class="btn btn-sm ${compact ? 'btn-white' : 'btn-primary'}" style="${compactStyle}" onclick="openUpgradeModal()">${compact ? 'Try Pro' : 'Free Tier · Try Pro'}</button>`;
     }
 
     function renderMobileKpiStrip() {
@@ -2265,7 +2510,8 @@
           <nav class="mobile-tabbar" aria-label="Mobile Studio Navigation">
             ${STUDIO_TABS.map(t => `
               <button class="mobile-tab-btn ${state.activeTab === t.id ? 'active' : ''}" onclick="setStudioTab('${t.id}')">
-                ${t.icon}<span>${t.short}</span>
+                <span class="mobile-tab-icon">${t.icon}</span>
+                <span>${t.short}</span>
               </button>
             `).join('')}
           </nav>
@@ -2371,12 +2617,12 @@
 
     function renderRecipePresetsHtml(rec, m) {
       return `
-        <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted); margin-bottom:8px;">Dynamic Presets (Live From True Unit Cost ${fmt(m.trueUnitCost)})</div>
-        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+        <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color:var(--ink-muted); margin-bottom:9px;">Dynamic Presets · True Cost ${fmt(m.trueUnitCost)}</div>
+        <div class="preset-grid">
           ${m.presets.map(pr => `
-            <button class="btn btn-sm ${Math.abs(rec.sellingPrice - pr.price) < 0.03 ? 'btn-primary' : ''}" style="flex-direction:column; gap:2px; padding:9px 8px;" onclick="updateRec('sellingPrice', ${pr.price})">
-              <span style="font-size:0.7rem; opacity:0.9;">${pr.label} (${pr.sub})</span>
-              <span class="num" style="font-size:0.96rem; font-weight:800;">${fmt(pr.price)}</span>
+            <button class="preset-card ${Math.abs(rec.sellingPrice - pr.price) < 0.03 ? 'active' : ''}" onclick="updateRec('sellingPrice', ${pr.price})">
+              <span class="preset-lbl">${pr.label} · ${pr.sub}</span>
+              <span class="preset-val num">${fmt(pr.price)}</span>
             </button>
           `).join('')}
         </div>
@@ -2465,13 +2711,17 @@
       const pro = isProActive();
 
       const selectorBar = `
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px;">
-          ${state.recipes.map(r => `
-            <button class="btn btn-sm ${r.id === state.selectedRecipeId ? 'btn-primary' : ''}" onclick="state.selectedRecipeId='${r.id}'; saveState(); renderApp();">${esc(r.name)}</button>
-          `).join('')}
-          <button class="btn btn-sm" style="border-color:var(--brand); color:var(--brand);" onclick="createRecipe()">${ICONS.plus} New Recipe ${!pro && state.recipes.length >= FREE_RECIPE_LIMIT ? ICONS.lock : ''}</button>
-          ${rec ? `<button class="btn btn-sm" onclick="duplicateRecipe()">Duplicate</button>` : ''}
-          ${rec ? `<button class="btn btn-sm btn-danger" onclick="deleteRecipe()">${ICONS.trash}</button>` : ''}
+        <div style="margin-bottom:14px;">
+          <div class="h-scroll-bar" role="tablist" aria-label="Saved Recipes">
+            ${state.recipes.map(r => `
+              <button class="btn btn-sm btn-pill ${r.id === state.selectedRecipeId ? 'btn-primary' : ''}" onclick="state.selectedRecipeId='${r.id}'; saveState(); renderApp();">${esc(r.name)}</button>
+            `).join('')}
+          </div>
+          <div class="recipe-actions-row">
+            <button class="btn btn-sm btn-soft" onclick="createRecipe()">${ICONS.plus} New Recipe ${!pro && state.recipes.length >= FREE_RECIPE_LIMIT ? ICONS.lock : ''}</button>
+            ${rec ? `<button class="btn btn-sm" onclick="duplicateRecipe()">Duplicate</button>` : ''}
+            ${rec ? `<button class="btn btn-sm btn-danger" style="margin-left:auto;" aria-label="Delete Recipe" onclick="deleteRecipe()">${ICONS.trash} Delete</button>` : ''}
+          </div>
         </div>
       `;
 
@@ -2571,14 +2821,16 @@
                 }).join('')}
               </div>
 
-              <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:8px;">
-                <select id="rec-add-pantry-sel" class="select" style="flex:1; min-width:170px;">
+              <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:9px;">
+                <select id="rec-add-pantry-sel" class="select">
                   ${state.pantry.map(p => `<option value="${p.id}">${esc(p.name)} (${fmt(p.packPrice)}/${p.packQty}${p.packUnit})</option>`).join('')}
                 </select>
-                <button class="btn btn-sm" onclick="addSelectedPantryToRec()">${ICONS.plus} Add Row</button>
-                <button class="btn btn-sm btn-primary" onclick="openAddCustomIngredientModal(true)">
-                  ${ICONS.plus} Add Custom Ingredient ${!pro ? `${ICONS.lock} Pro` : ''}
-                </button>
+                <div class="action-pair">
+                  <button class="btn btn-sm btn-soft btn-wrap-mobile" onclick="addSelectedPantryToRec()">${ICONS.plus} Add Row</button>
+                  <button class="btn btn-sm btn-primary btn-wrap-mobile" onclick="openAddCustomIngredientModal(true)">
+                    ${ICONS.plus} Custom ${!pro ? `${ICONS.lock} Pro` : 'Item'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -2759,18 +3011,18 @@
         ${watchHtml}
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
           <div>
-            <h2 style="font-size:1.42rem;">Master Pantry & Price Watch</h2>
+            <h2 style="font-size:1.38rem;">Master Pantry & Price Watch</h2>
             <p style="font-size:0.84rem; color:var(--ink-muted);">Edit prices on all 18 starter staples freely—every linked recipe recalculates live.</p>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="openAddCustomIngredientModal(false)">
+          <button class="btn btn-primary btn-sm mobile-full" onclick="openAddCustomIngredientModal(false)">
             ${ICONS.plus} Add Custom Ingredient ${!pro ? `${ICONS.lock} Pro` : ''}
           </button>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; align-items:center;">
-          <input data-fk="pantry-search" type="text" class="input" style="max-width:260px;" placeholder="Search butter, flour, eggs..." value="${esc(pantrySearch)}" oninput="pantrySearch=this.value; renderApp();" />
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            ${['All', ...PANTRY_CATS].map(c => `<button class="btn btn-sm ${pantryCatFilter === c ? 'btn-primary' : ''}" onclick="pantryCatFilter='${c}'; renderApp();">${c}</button>`).join('')}
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+          <input data-fk="pantry-search" type="text" class="input pantry-search-input" style="max-width:320px;" placeholder="Search butter, flour, eggs..." value="${esc(pantrySearch)}" oninput="pantrySearch=this.value; renderApp();" />
+          <div class="h-scroll-bar">
+            ${['All', ...PANTRY_CATS].map(c => `<button class="btn btn-sm btn-pill ${pantryCatFilter === c ? 'btn-primary' : ''}" onclick="pantryCatFilter='${c}'; renderApp();">${c}</button>`).join('')}
           </div>
         </div>
 
@@ -2799,15 +3051,21 @@
 
         <div class="mobile-stack">
           ${filtered.map(p => `
-            <div class="card" style="padding:14px;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
-                <div>
-                  <div style="font-weight:700; font-size:0.95rem;">${esc(p.name)}</div>
-                  <div style="font-size:0.75rem; color:var(--ink-muted);">${esc(p.category)} · <span class="num">${fmt(p.packPrice)} / ${p.packQty}${esc(p.packUnit)}</span></div>
+            <div class="card" style="padding:14px 15px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:11px;">
+                <div style="min-width:0;">
+                  <div style="font-weight:700; font-size:0.96rem; color:var(--ink);">${esc(p.name)} ${p.isCustom ? '<span class="pill pill-sage" style="font-size:0.6rem; padding:2px 6px; vertical-align:middle;">Custom</span>' : ''}</div>
+                  <div style="font-size:0.75rem; color:var(--ink-muted); margin-top:2px;">${esc(p.category)}</div>
                 </div>
-                ${p.isCustom ? `<button class="btn btn-icon btn-danger" style="width:40px; height:40px;" onclick="deletePantryItem('${p.id}')">${ICONS.trash}</button>` : ''}
+                <div style="text-align:right; flex-shrink:0;">
+                  <div class="num" style="font-weight:800; font-size:1rem; color:var(--brand);">${fmt(p.packPrice)}</div>
+                  <div class="num" style="font-size:0.72rem; color:var(--ink-muted);">per ${p.packQty}${esc(p.packUnit)}</div>
+                </div>
               </div>
-              <button class="btn btn-sm" style="width:100%;" onclick="openQuickEditPantryPrice('${p.id}')">${ICONS.edit} Edit Price & Pack Size</button>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button class="btn btn-sm btn-soft" style="flex:1;" onclick="openQuickEditPantryPrice('${p.id}')">${ICONS.edit} Edit Price & Size</button>
+                ${p.isCustom ? `<button class="btn btn-icon btn-danger" style="width:40px; height:40px;" aria-label="Delete" onclick="deletePantryItem('${p.id}')">${ICONS.trash}</button>` : ''}
+              </div>
             </div>
           `).join('')}
         </div>
@@ -2908,8 +3166,8 @@
               </label>
               <div>
                 <label class="field-label">Allergens</label>
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                  ${ALLERGEN_OPTIONS.map(a => `<label class="btn btn-sm"><input type="checkbox" class="ci-alg" value="${a}" style="accent-color:var(--brand);" /> ${a}</label>`).join('')}
+                <div class="chip-wrap">
+                  ${ALLERGEN_OPTIONS.map(a => `<label class="toggle-chip"><input type="checkbox" class="ci-alg" value="${a}" onchange="this.parentElement.classList.toggle('checked', this.checked)" />${a}</label>`).join('')}
                 </div>
               </div>
               <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Save Custom Ingredient</button>
@@ -3087,7 +3345,7 @@
             <h2 style="font-size:1.42rem;">${esc(mk.eventName || 'Market Day Planner')}</h2>
             <p style="font-size:0.84rem; color:var(--ink-muted);">Plan multi-recipe market lineups, stall overhead, break-even quantities & shopping lists.</p>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="printMarketShopping()">${ICONS.print} Print Clean Shopping List ${!pro ? `${ICONS.lock} Pro` : ''}</button>
+          <button class="btn btn-primary btn-sm mobile-full" onclick="printMarketShopping()">${ICONS.print} Print Clean Shopping List ${!pro ? `${ICONS.lock} Pro` : ''}</button>
         </div>
 
         <div id="mkt-banner-slot">${renderMarketBannerHtml(d)}</div>
@@ -3289,9 +3547,9 @@
             </div>
             <div>
               <label class="field-label">Sticker Style</label>
-              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+              <div class="seg-control">
                 ${[['white','Minimal White'],['kraft','Warm Kraft'],['round','Artisan Seal']].map(([k, lbl]) => `
-                  <button class="btn btn-sm ${cfg.style === k ? 'btn-primary' : ''}" onclick="updateLabel('style', '${k}')">${lbl}</button>
+                  <button class="seg-btn ${cfg.style === k ? 'active' : ''}" onclick="updateLabel('style', '${k}')">${lbl}</button>
                 `).join('')}
               </div>
             </div>
@@ -3301,8 +3559,11 @@
             </div>
             <div>
               <label class="field-label">May Contain Traces Of</label>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                ${ALLERGEN_OPTIONS.map(a => `<label class="btn btn-sm"><input type="checkbox" ${(cfg.traceAllergens||[]).includes(a)?'checked':''} onchange="toggleTraceAllergen('${a}', this.checked)" style="accent-color:var(--brand);" /> ${a}</label>`).join('')}
+              <div class="chip-wrap">
+                ${ALLERGEN_OPTIONS.map(a => {
+                  const isChk = (cfg.traceAllergens||[]).includes(a);
+                  return `<label class="toggle-chip ${isChk ? 'checked' : ''}"><input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleTraceAllergen('${a}', this.checked)" />${isChk ? '✓ ' : ''}${a}</label>`;
+                }).join('')}
               </div>
             </div>
           </div>
@@ -3385,19 +3646,21 @@
             <div style="font-weight:700;">${esc(q.customerName || 'Valued Client')}</div>
             <div style="font-size:0.78rem; color:var(--ink-muted);">${esc(q.customerContact)}</div>
           </div>
-          <table class="data-table" style="margin-bottom:14px;">
-            <thead><tr><th>Item</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit</th><th style="text-align:right;">Total</th></tr></thead>
-            <tbody>
-              ${(q.items || []).map(i => `
-                <tr>
-                  <td style="font-weight:600;">${esc(i.description)}</td>
-                  <td class="num" style="text-align:right;">${i.qty}</td>
-                  <td class="num" style="text-align:right;">${fmt(i.unitPrice)}</td>
-                  <td class="num" style="text-align:right; font-weight:700;">${fmt(safeNum(i.qty,0)*safeNum(i.unitPrice,0))}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+          <div class="table-scroll" style="margin-bottom:14px;">
+            <table class="data-table">
+              <thead><tr><th>Item</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit</th><th style="text-align:right;">Total</th></tr></thead>
+              <tbody>
+                ${(q.items || []).map(i => `
+                  <tr>
+                    <td style="font-weight:600;">${esc(i.description)}</td>
+                    <td class="num" style="text-align:right;">${i.qty}</td>
+                    <td class="num" style="text-align:right;">${fmt(i.unitPrice)}</td>
+                    <td class="num" style="text-align:right; font-weight:700;">${fmt(safeNum(i.qty,0)*safeNum(i.unitPrice,0))}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
           <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
             <div style="width:100%; max-width:270px; font-size:0.86rem; display:flex; flex-direction:column; gap:5px;">
               ${t.delivery > 0 ? `<div style="display:flex; justify-content:space-between; color:var(--ink-muted);"><span>Delivery Fee</span><span class="num">${fmt(t.delivery)}</span></div>` : ''}
@@ -3429,10 +3692,12 @@
             <h2 style="font-size:1.42rem;">Quotes, Invoices & Order Log</h2>
             <p style="font-size:0.84rem; color:var(--ink-muted);">White fields are editable; warm peach panels show static calculated totals.</p>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-primary" onclick="convertQuoteToOrder()">Convert to Order ${ICONS.arrowRight}</button>
-            <button class="btn btn-sm" onclick="printInvoicePdf()">${ICONS.print} Print Clean PDF Quote ${!pro ? `${ICONS.lock} Pro` : ''}</button>
-            <button class="btn btn-sm" onclick="copyDmQuote()">${ICONS.copy} Copy DM/SMS Quote ${!pro ? `${ICONS.lock} Pro` : ''}</button>
+          <div style="display:flex; flex-direction:column; gap:8px; width:100%; max-width:460px;">
+            <button class="btn btn-primary mobile-full" onclick="convertQuoteToOrder()">Convert to Order ${ICONS.arrowRight}</button>
+            <div class="action-pair">
+              <button class="btn btn-sm btn-soft btn-wrap-mobile" onclick="printInvoicePdf()">${ICONS.print} PDF Quote ${!pro ? `${ICONS.lock}` : ''}</button>
+              <button class="btn btn-sm btn-wrap-mobile" onclick="copyDmQuote()">${ICONS.copy} Copy DM ${!pro ? `${ICONS.lock}` : ''}</button>
+            </div>
           </div>
         </div>
 
@@ -3447,12 +3712,14 @@
 
             <div style="border-top:1px solid var(--border); padding-top:12px;">
               <label class="field-label">Line Items</label>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-                <select id="q-add-rec" class="select" style="flex:1; min-width:160px;">
+              <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                <select id="q-add-rec" class="select">
                   ${state.recipes.map(r => `<option value="${r.id}">${esc(r.name)} (${fmt(r.sellingPrice)})</option>`).join('')}
                 </select>
-                <button class="btn btn-sm btn-primary" onclick="addQuoteRecipe()">+ Recipe</button>
-                <button class="btn btn-sm" onclick="addQuoteCustom()">+ Custom</button>
+                <div class="action-pair">
+                  <button class="btn btn-sm btn-primary" onclick="addQuoteRecipe()">${ICONS.plus} Add Recipe</button>
+                  <button class="btn btn-sm btn-soft" onclick="addQuoteCustom()">${ICONS.plus} Custom Item</button>
+                </div>
               </div>
               <div style="display:flex; flex-direction:column; gap:8px;">
                 ${(q.items || []).map((item, idx) => `
@@ -3496,7 +3763,7 @@
             ${summary.excludedCount > 0 ? `<span class="pill">${summary.excludedCount} Draft / Cancelled Excluded</span>` : ''}
           </div>
 
-          <div class="kpi-grid">
+          <div class="kpi-grid cols-3-mobile-hero">
             <div class="kpi-card" style="background:var(--peach);">
               <div class="kpi-label">Total Active Orders</div>
               <div class="kpi-val num">${fmt(summary.totalActiveOrders)}</div>
