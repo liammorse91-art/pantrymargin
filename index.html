@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <title>PantryMargin — Home Bakery Costing, Allergen Labels, Market Day & Quotes</title>
-  <meta name="description" content="Stop accidentally baking for $6/hour. Offline-first home bakery recipe costing, NZ/AU PEAL & US Big 9 allergen labels, farmers' market break-even planning & boutique quotes. Try Pro free for 7 days, then NZ$19 once." />
+  <meta name="description" content="Stop accidentally baking for $6/hour. Offline-first home bakery recipe costing, NZ/AU PEAL & US Big 9 allergen label drafting, farmers' market break-even planning & boutique quotes. Try Pro free for 7 days, then NZ$19 once." />
+  <meta name="theme-color" content="#A8380D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23A8380D'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%23FFF3E8' stroke-width='2'/%3E%3Cg stroke='%23FFFBF7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M32 14v36'/%3E%3Cpath d='M32 22c5-4 10-4 12.5 0-2.5 4-7.5 4-12.5 0Z' fill='%23FFFBF7'/%3E%3Cpath d='M32 31c-5-4-10-4-12.5 0 2.5 4 7.5 4 12.5 0Z' fill='%23FFFBF7'/%3E%3Cpath d='M32 40c5-4 10-4 12.5 0-2.5 4-7.5 4-12.5 0Z' fill='%23FFFBF7'/%3E%3C/g%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PantryMargin" />
+  <meta property="og:title" content="PantryMargin — Stop accidentally baking for $6/hour." />
+  <meta property="og:description" content="Offline-first home bakery costing, true hourly wage calculator, NZ/AU PEAL & US Big 9 allergen label drafting, farmers' market break-even planning & boutique quotes. Try Pro free for 7 days, then NZ$19 once." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="PantryMargin — Stop accidentally baking for $6/hour." />
+  <meta name="twitter:description" content="Offline-first home bakery costing, true hourly wage calculator, allergen label drafting & farmers' market planner. Free 7-day Pro trial, then NZ$19 once." />
   <style>
     /* =========================================================================
        1. DESIGN TOKENS — HIGH-CONTRAST BURNT ORANGE & ARTISAN CREAM (ZERO BLACK)
@@ -797,9 +806,11 @@
 
     .desktop-only { display: none; }
     .mobile-only { display: block; }
+    .mobile-stack { display: flex; flex-direction: column; gap: 10px; }
     @media (min-width: 861px) {
       .desktop-only { display: block; }
       .mobile-only { display: none; }
+      .mobile-stack { display: none; }
     }
 
     table.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.86rem; }
@@ -1052,21 +1063,30 @@
     #print-stage { display: none; }
     @media print {
       @page { margin: 0.35in; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body { background: #FFFFFF !important; color: #3D1A0C !important; }
       #app-root, #modal-root, #toast-root { display: none !important; }
       #print-stage { display: block !important; width: 100% !important; }
       body.print-labels .print-labels-8 {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 0.18in;
+        gap: 0.16in;
         width: 100%;
       }
       body.print-labels .bakery-sticker {
         break-inside: avoid;
         page-break-inside: avoid;
         box-shadow: none !important;
-        min-height: 2.35in;
-        padding: 12px;
+        min-height: 2.25in;
+        padding: 11px;
+      }
+      body.print-labels .bakery-sticker.style-round {
+        width: 2.25in;
+        height: 2.25in;
+        max-width: 2.25in;
+        min-height: 2.25in;
+        padding: 16px 14px;
+        gap: 3px;
       }
       body.print-labels .watermark-overlay,
       body.print-invoice .watermark-overlay { display: none !important; }
@@ -1186,10 +1206,12 @@
     async function checkRevokedId(keyId) {
       if (!keyId) return false;
       try {
-        const res = await fetch(REVOKED_LIST_URL, { cache: 'no-store' });
+        const sep = REVOKED_LIST_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${REVOKED_LIST_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return false;
-        const list = await res.json();
-        if (Array.isArray(list) && list.includes(keyId)) return true;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data && data.revoked) ? data.revoked : []);
+        if (list.includes(keyId)) return true;
       } catch (e) {
         // Offline or 404: fail open gracefully
       }
@@ -1303,16 +1325,38 @@
       showToast('License key removed. Returned to Free Tier.', 'info');
     }
 
-    async function verifyStoredKeyOnStartup() {
+    let lastLicenseCheckAt = 0;
+    let licenseCheckInFlight = false;
+
+    async function recheckActiveLicense(force = false) {
+      if (licenseCheckInFlight) return;
+      const now = Date.now();
+      if (!force && now - lastLicenseCheckAt < 15000) return;
+      const prevStatus = licenseState.status;
       try {
         const stored = localStorage.getItem(RAW_KEY_STORAGE);
         if (!stored) return;
+        licenseCheckInFlight = true;
+        lastLicenseCheckAt = now;
         const res = await verifySignedKey(stored, false);
-        renderApp();
-        if (!res.ok && (res.status === 'expired' || res.status === 'revoked')) {
-          showToast(res.message, 'warn');
+        const changed = licenseState.status !== prevStatus;
+        if (force || changed) {
+          if (!res.ok && (res.status === 'expired' || res.status === 'revoked')) {
+            closeModal();
+          }
+          renderApp();
+          if (!res.ok && (res.status === 'expired' || res.status === 'revoked')) {
+            showToast(res.message, 'warn');
+          }
         }
-      } catch (e) {}
+      } catch (e) {
+      } finally {
+        licenseCheckInFlight = false;
+      }
+    }
+
+    async function verifyStoredKeyOnStartup() {
+      return recheckActiveLicense(true);
     }
 
     /***************************************************************************
@@ -1697,20 +1741,31 @@
     }
 
     function copyText(text, okMsg = 'Copied to clipboard!') {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) showToast(okMsg, 'success');
-        else showToast('Could not copy automatically.', 'warn');
-      } catch (e) {
-        showToast('Clipboard copy blocked by browser.', 'error');
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) showToast(okMsg, 'success');
+          else showToast('Could not copy automatically.', 'warn');
+        } catch (e) {
+          showToast('Clipboard copy blocked by browser.', 'error');
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(okMsg, 'success'),
+          () => fallback()
+        );
+      } else {
+        fallback();
       }
     }
 
@@ -2111,6 +2166,21 @@
       return `<button class="btn btn-sm ${compact ? 'btn-white' : 'btn-primary'}" style="${compact ? 'min-height:36px;padding:5px 10px;font-size:0.74rem;' : ''}" onclick="openUpgradeModal()">Free Tier · Try Pro</button>`;
     }
 
+    function renderMobileKpiStrip() {
+      if (state.activeTab !== 'recipes') return '';
+      const rec = state.recipes.find(r => r.id === state.selectedRecipeId) || state.recipes[0];
+      if (!rec) return '';
+      const m = computeRecipe(rec);
+      const wColor = m.effectiveHourlyWage < 10 ? 'var(--crimson)' : m.effectiveHourlyWage < m.targetWage ? 'var(--amber)' : 'var(--sage)';
+      return `
+        <div id="mobile-kpi-slot" class="mobile-kpi-strip">
+          <div class="mkpi-cell"><div class="mkpi-lbl">Unit Cost</div><div class="mkpi-val num">${fmt(m.trueUnitCost)}</div></div>
+          <div class="mkpi-cell"><div class="mkpi-lbl">Selling Price</div><div class="mkpi-val num" style="color:var(--brand);">${fmt(m.sellingPrice)}</div></div>
+          <div class="mkpi-cell"><div class="mkpi-lbl">Hourly Wage</div><div class="mkpi-val num" style="color:${wColor};">${fmt(m.effectiveHourlyWage)}/hr</div></div>
+        </div>
+      `;
+    }
+
     function renderStudio() {
       const curTab = STUDIO_TABS.find(t => t.id === state.activeTab) || STUDIO_TABS[0];
       const pro = isProActive();
@@ -2122,21 +2192,7 @@
       else if (state.activeTab === 'labels') tabHtml = renderTabLabels();
       else if (state.activeTab === 'quotes') tabHtml = renderTabQuotes();
 
-      let mobileKpiHtml = '';
-      if (state.activeTab === 'recipes') {
-        const rec = state.recipes.find(r => r.id === state.selectedRecipeId) || state.recipes[0];
-        if (rec) {
-          const m = computeRecipe(rec);
-          const wColor = m.effectiveHourlyWage < 10 ? 'var(--crimson)' : m.effectiveHourlyWage < m.targetWage ? 'var(--amber)' : 'var(--sage)';
-          mobileKpiHtml = `
-            <div class="mobile-kpi-strip">
-              <div class="mkpi-cell"><div class="mkpi-lbl">Unit Cost</div><div class="mkpi-val num">${fmt(m.trueUnitCost)}</div></div>
-              <div class="mkpi-cell"><div class="mkpi-lbl">Selling Price</div><div class="mkpi-val num" style="color:var(--brand);">${fmt(m.sellingPrice)}</div></div>
-              <div class="mkpi-cell"><div class="mkpi-lbl">Hourly Wage</div><div class="mkpi-val num" style="color:${wColor};">${fmt(m.effectiveHourlyWage)}/hr</div></div>
-            </div>
-          `;
-        }
-      }
+      const mobileKpiHtml = renderMobileKpiStrip();
 
       return `
         <div class="studio-shell">
@@ -2288,6 +2344,120 @@
       renderApp();
     }
 
+    function renderRecipeMarginBanner(rec, m) {
+      if (m.sellingPrice < m.hardUnitCost) {
+        return `
+          <div class="alert-banner alert-crimson">
+            ${ICONS.alert}
+            <span><strong>LOSING CASH PER UNIT:</strong> Your price (<span class="num">${fmt(m.sellingPrice)}</span>) is below hard supplies & fees (<span class="num">${fmt(m.hardUnitCost)}</span>). You lose <span class="num">-${fmt(m.hardUnitCost - m.sellingPrice)}</span> per ${esc(rec.yieldUnit)}!</span>
+          </div>
+        `;
+      }
+      if (m.sellingPrice < m.trueUnitCost) {
+        return `
+          <div class="alert-banner alert-amber">
+            ${ICONS.alert}
+            <span><strong>BELOW TARGET WAGE:</strong> Covers supplies, but you're earning <span class="num">${fmt(m.effectiveHourlyWage)}/hr</span> instead of your ${fmt(m.targetWage)}/hr goal. Raise price to <span class="num">${fmt(m.trueUnitCost)}</span> to cover your time.</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="alert-banner alert-sage">
+          ${ICONS.check}
+          <span><strong>HEALTHY PROFIT:</strong> Covers all supplies, fees & ${fmt(m.targetWage)}/hr labor, plus <span class="num">+${fmt(m.profitPerUnit)}</span> pure profit per ${esc(rec.yieldUnit)} (<span class="num">${fmt(m.effectiveHourlyWage)}/hr</span> effective wage)!</span>
+        </div>
+      `;
+    }
+
+    function renderRecipePresetsHtml(rec, m) {
+      return `
+        <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted); margin-bottom:8px;">Dynamic Presets (Live From True Unit Cost ${fmt(m.trueUnitCost)})</div>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+          ${m.presets.map(pr => `
+            <button class="btn btn-sm ${Math.abs(rec.sellingPrice - pr.price) < 0.03 ? 'btn-primary' : ''}" style="flex-direction:column; gap:2px; padding:9px 8px;" onclick="updateRec('sellingPrice', ${pr.price})">
+              <span style="font-size:0.7rem; opacity:0.9;">${pr.label} (${pr.sub})</span>
+              <span class="num" style="font-size:0.96rem; font-weight:800;">${fmt(pr.price)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRecipeLiveCardsHtml(rec, m) {
+      const wageTone = m.effectiveHourlyWage < 10
+        ? { cls: 'tone-red', label: 'Under $10/hr', color: 'var(--crimson)' }
+        : m.effectiveHourlyWage < m.targetWage
+        ? { cls: 'tone-amber', label: 'Below Target', color: 'var(--amber)' }
+        : m.effectiveHourlyWage < 38
+        ? { cls: 'tone-sage', label: 'Healthy Wage', color: 'var(--sage)' }
+        : { cls: 'tone-deep', label: 'Strong Bakery Wage', color: '#145034' };
+      const gaugePct = Math.max(5, Math.min(100, (m.effectiveHourlyWage / 50) * 100));
+      const donutSegs = [
+        { label: 'Ingredients', val: m.edibleIngCost, color: '#A8380D' },
+        { label: 'Packaging', val: m.packagingCost, color: '#EA580C' },
+        { label: 'Your Labor', val: m.laborCost, color: '#7A442A' },
+        { label: 'Waste & Fees', val: m.wasteCost + m.cardFees, color: '#D97706' },
+        { label: 'Net Profit', val: Math.max(0, m.pureProfitBatch), color: '#1F6B48' }
+      ];
+      const donutTotal = donutSegs.reduce((s, x) => s + x.val, 0) || 1;
+      return `
+        <div class="wage-hero ${wageTone.cls}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">True Effective Hourly Wage</span>
+            <span class="pill" style="background:rgba(255,255,255,0.92); color:inherit; border-color:currentColor;">${wageTone.label}</span>
+          </div>
+          <div class="num" style="font-size:2.2rem; font-weight:800; line-height:1.05;">${fmt(m.effectiveHourlyWage)}<span style="font-size:1rem; font-weight:500;"> / hr</span></div>
+          <div class="gauge-track"><div class="gauge-fill" style="width:${gaugePct}%; background:${wageTone.color};"></div></div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; font-size:0.78rem; margin-top:10px;">
+            <div><div>True Unit Cost</div><strong class="num">${fmt(m.trueUnitCost)}</strong></div>
+            <div><div>Net Profit/Batch</div><strong class="num">${fmt(m.pureProfitBatch)}</strong></div>
+            <div><div>Net Margin</div><strong class="num">${m.marginPct.toFixed(1)}%</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+            <h3 style="font-size:1.08rem;">Revenue & Cost Breakdown</h3>
+            <button class="btn btn-sm" onclick="copyRealityCheck()">${ICONS.copy} Copy Reality Check</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap; justify-content:center;">
+            ${buildDonutSvg(donutSegs, 'Unit Cost', fmt(m.trueUnitCost))}
+            <div style="flex:1; min-width:170px; display:flex; flex-direction:column; gap:7px; font-size:0.82rem;">
+              ${donutSegs.map(seg => `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span style="display:inline-flex; align-items:center; gap:7px;"><span style="width:10px;height:10px;border-radius:3px;background:${seg.color};display:inline-block;"></span>${seg.label}</span>
+                  <span class="num"><strong>${fmt(seg.val)}</strong> <span style="color:var(--ink-muted); font-size:0.74rem;">(${((seg.val / donutTotal) * 100).toFixed(0)}%)</span></span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function onPriceSliderInput(rawVal) {
+      const rec = state.recipes.find(r => r.id === state.selectedRecipeId);
+      if (!rec) return;
+      rec.sellingPrice = Math.max(0, safeNum(rawVal, 0));
+      const m = computeRecipe(rec);
+      const numInp = document.getElementById('rec-price-input');
+      if (numInp) numInp.value = rec.sellingPrice;
+      const marginSlot = document.getElementById('rec-margin-slot');
+      if (marginSlot) marginSlot.innerHTML = renderRecipeMarginBanner(rec, m);
+      const presetsSlot = document.getElementById('rec-presets-slot');
+      if (presetsSlot) presetsSlot.innerHTML = renderRecipePresetsHtml(rec, m);
+      const outputSlot = document.getElementById('rec-output-slot');
+      if (outputSlot) outputSlot.innerHTML = renderRecipeLiveCardsHtml(rec, m);
+      const advSlot = document.getElementById('rec-advisor-answer');
+      if (advSlot) advSlot.innerHTML = evaluateAdvisor(rec, m);
+      const mkpiSlot = document.getElementById('mobile-kpi-slot');
+      if (mkpiSlot) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = renderMobileKpiStrip();
+        if (tmp.firstElementChild) mkpiSlot.innerHTML = tmp.firstElementChild.innerHTML;
+      }
+    }
+
     function renderTabRecipes() {
       if (!state.recipes.length) state.selectedRecipeId = null;
       else if (!state.recipes.some(r => r.id === state.selectedRecipeId)) state.selectedRecipeId = state.recipes[0].id;
@@ -2311,50 +2481,8 @@
 
       const m = computeRecipe(rec);
 
-      let marginBanner = '';
-      if (m.sellingPrice < m.hardUnitCost) {
-        marginBanner = `
-          <div class="alert-banner alert-crimson">
-            ${ICONS.alert}
-            <span><strong>LOSING CASH PER UNIT:</strong> Your price (<span class="num">${fmt(m.sellingPrice)}</span>) is below hard supplies & fees (<span class="num">${fmt(m.hardUnitCost)}</span>). You lose <span class="num">-${fmt(m.hardUnitCost - m.sellingPrice)}</span> per ${esc(rec.yieldUnit)}!</span>
-          </div>
-        `;
-      } else if (m.sellingPrice < m.trueUnitCost) {
-        marginBanner = `
-          <div class="alert-banner alert-amber">
-            ${ICONS.alert}
-            <span><strong>BELOW TARGET WAGE:</strong> Covers supplies, but you're earning <span class="num">${fmt(m.effectiveHourlyWage)}/hr</span> instead of your ${fmt(m.targetWage)}/hr goal. Raise price to <span class="num">${fmt(m.trueUnitCost)}</span> to cover your time.</span>
-          </div>
-        `;
-      } else {
-        marginBanner = `
-          <div class="alert-banner alert-sage">
-            ${ICONS.check}
-            <span><strong>HEALTHY PROFIT:</strong> Covers all supplies, fees & ${fmt(m.targetWage)}/hr labor, plus <span class="num">+${fmt(m.profitPerUnit)}</span> pure profit per ${esc(rec.yieldUnit)} (<span class="num">${fmt(m.effectiveHourlyWage)}/hr</span> effective wage)!</span>
-          </div>
-        `;
-      }
-
-      const wageTone = m.effectiveHourlyWage < 10
-        ? { cls: 'tone-red', label: 'Under $10/hr', color: 'var(--crimson)' }
-        : m.effectiveHourlyWage < m.targetWage
-        ? { cls: 'tone-amber', label: 'Below Target', color: 'var(--amber)' }
-        : m.effectiveHourlyWage < 38
-        ? { cls: 'tone-sage', label: 'Healthy Wage', color: 'var(--sage)' }
-        : { cls: 'tone-deep', label: 'Strong Bakery Wage', color: '#145034' };
-
-      const gaugePct = Math.max(5, Math.min(100, (m.effectiveHourlyWage / 50) * 100));
       const sliderMin = Math.max(0.25, Number((m.trueUnitCost * 0.5).toFixed(2)));
       const sliderMax = Math.max(sliderMin + 5, Number((m.trueUnitCost * 3.5).toFixed(2)));
-
-      const donutSegs = [
-        { label: 'Ingredients', val: m.edibleIngCost, color: '#A8380D' },
-        { label: 'Packaging', val: m.packagingCost, color: '#EA580C' },
-        { label: 'Your Labor', val: m.laborCost, color: '#7A442A' },
-        { label: 'Waste & Fees', val: m.wasteCost + m.cardFees, color: '#D97706' },
-        { label: 'Net Profit', val: Math.max(0, m.pureProfitBatch), color: '#1F6B48' }
-      ];
-      const donutTotal = donutSegs.reduce((s, x) => s + x.val, 0) || 1;
 
       return `
         ${selectorBar}
@@ -2363,15 +2491,15 @@
             <div class="card">
               <div style="margin-bottom:12px;">
                 <label class="field-label">Recipe Name</label>
-                <input type="text" class="input" style="font-family:var(--font-display); font-size:1.12rem; font-weight:700;" value="${esc(rec.name)}" oninput="updateRec('name', this.value)" />
+                <input data-fk="rec-name" type="text" class="input" style="font-family:var(--font-display); font-size:1.12rem; font-weight:700;" value="${esc(rec.name)}" oninput="updateRec('name', this.value)" />
               </div>
               <div class="grid-fields">
-                <div><label class="field-label">Batch Yield</label><input type="number" inputmode="decimal" min="1" class="input num" value="${rec.yieldQty}" oninput="updateRec('yieldQty', Math.max(1, safeNum(this.value, 1)))" /></div>
-                <div><label class="field-label">Unit Name</label><input type="text" class="input" value="${esc(rec.yieldUnit)}" oninput="updateRec('yieldUnit', this.value)" /></div>
-                <div><label class="field-label">Active Labor Hrs</label><input type="number" inputmode="decimal" step="0.25" min="0" class="input num" value="${rec.laborHours}" oninput="updateRec('laborHours', Math.max(0, safeNum(this.value, 0)))" /></div>
-                <div><label class="field-label">Target Rate (${getCurrencySym()}/hr)</label><input type="number" inputmode="decimal" step="1" min="0" class="input num" value="${rec.targetWage}" oninput="updateRec('targetWage', Math.max(0, safeNum(this.value, 0)))" /></div>
-                <div><label class="field-label">Packaging / Misc (${getCurrencySym()})</label><input type="number" inputmode="decimal" step="0.5" min="0" class="input num" value="${rec.packagingMisc || 0}" oninput="updateRec('packagingMisc', Math.max(0, safeNum(this.value, 0)))" /></div>
-                <div><label class="field-label">Waste Buffer %</label><input type="number" inputmode="decimal" step="1" min="0" max="50" class="input num" value="${rec.wastePct}" oninput="updateRec('wastePct', Math.max(0, Math.min(50, safeNum(this.value, 0))))" /></div>
+                <div><label class="field-label">Batch Yield</label><input data-fk="rec-yieldQty" type="number" inputmode="decimal" min="1" class="input num" value="${rec.yieldQty}" oninput="updateRec('yieldQty', Math.max(1, safeNum(this.value, 1)))" /></div>
+                <div><label class="field-label">Unit Name</label><input data-fk="rec-yieldUnit" type="text" class="input" value="${esc(rec.yieldUnit)}" oninput="updateRec('yieldUnit', this.value)" /></div>
+                <div><label class="field-label">Active Labor Hrs</label><input data-fk="rec-laborHours" type="number" inputmode="decimal" step="0.25" min="0" class="input num" value="${rec.laborHours}" oninput="updateRec('laborHours', Math.max(0, safeNum(this.value, 0)))" /></div>
+                <div><label class="field-label">Target Rate (${getCurrencySym()}/hr)</label><input data-fk="rec-targetWage" type="number" inputmode="decimal" step="1" min="0" class="input num" value="${rec.targetWage}" oninput="updateRec('targetWage', Math.max(0, safeNum(this.value, 0)))" /></div>
+                <div><label class="field-label">Packaging / Misc (${getCurrencySym()})</label><input data-fk="rec-packagingMisc" type="number" inputmode="decimal" step="0.5" min="0" class="input num" value="${rec.packagingMisc || 0}" oninput="updateRec('packagingMisc', Math.max(0, safeNum(this.value, 0)))" /></div>
+                <div><label class="field-label">Waste Buffer %</label><input data-fk="rec-wastePct" type="number" inputmode="decimal" step="1" min="0" max="50" class="input num" value="${rec.wastePct}" oninput="updateRec('wastePct', Math.max(0, Math.min(50, safeNum(this.value, 0))))" /></div>
               </div>
               <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
                 <label style="display:inline-flex; align-items:center; gap:9px; font-size:0.86rem; font-weight:600; cursor:pointer; min-height:36px;">
@@ -2403,7 +2531,7 @@
                               ${state.pantry.map(p => `<option value="${p.id}" ${p.id === l.pantryId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
                             </select>
                           </td>
-                          <td style="width:78px;"><input type="number" inputmode="decimal" step="any" min="0" class="input num" style="text-align:right;" value="${l.qty}" oninput="updateRecIng(${idx}, 'qty', this.value)" /></td>
+                          <td style="width:78px;"><input data-fk="rec-ing-d-${idx}" type="number" inputmode="decimal" step="any" min="0" class="input num" style="text-align:right;" value="${l.qty}" oninput="updateRecIng(${idx}, 'qty', this.value)" /></td>
                           <td style="width:82px;">
                             <select class="select num" onchange="updateRecIng(${idx}, 'unit', this.value)">
                               ${units.map(u => `<option value="${u}" ${u === l.unit ? 'selected' : ''}>${u}</option>`).join('')}
@@ -2421,7 +2549,7 @@
                 </table>
               </div>
 
-              <div class="mobile-only" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="mobile-stack">
                 ${m.lines.map((l, idx) => {
                   const units = l.p ? (COMPATIBLE_UNITS[l.p.unitType] || ['g']) : ['g'];
                   return `
@@ -2433,7 +2561,7 @@
                         <button class="btn btn-icon btn-danger" style="width:40px; height:40px;" onclick="removeRecIng(${idx})">${ICONS.trash}</button>
                       </div>
                       <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end;">
-                        <div><label class="field-label">Qty</label><input type="number" inputmode="decimal" step="any" min="0" class="input num" value="${l.qty}" oninput="updateRecIng(${idx}, 'qty', this.value)" /></div>
+                        <div><label class="field-label">Qty</label><input data-fk="rec-ing-m-${idx}" type="number" inputmode="decimal" step="any" min="0" class="input num" value="${l.qty}" oninput="updateRecIng(${idx}, 'qty', this.value)" /></div>
                         <div><label class="field-label">Unit</label><select class="select num" onchange="updateRecIng(${idx}, 'unit', this.value)">${units.map(u => `<option value="${u}" ${u === l.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
                         <div style="text-align:right; padding-bottom:10px;"><div class="field-label">Cost</div><strong class="num">${fmt(l.cost)}</strong></div>
                       </div>
@@ -2456,55 +2584,19 @@
           </div>
 
           <div class="sticky-col" style="display:flex; flex-direction:column; gap:16px;">
-            ${marginBanner}
+            <div id="rec-margin-slot">${renderRecipeMarginBanner(rec, m)}</div>
 
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
                 <h3 style="font-size:1.1rem;">Selling Price / ${esc(rec.yieldUnit)}</h3>
-                <input type="number" inputmode="decimal" step="0.05" min="0" class="input num" style="width:112px; font-weight:800; border-color:var(--brand); text-align:right;" value="${rec.sellingPrice}" oninput="updateRec('sellingPrice', Math.max(0, safeNum(this.value, 0)))" />
+                <input id="rec-price-input" data-fk="rec-price" type="number" inputmode="decimal" step="0.05" min="0" class="input num" style="width:112px; font-weight:800; border-color:var(--brand); text-align:right;" value="${rec.sellingPrice}" oninput="updateRec('sellingPrice', Math.max(0, safeNum(this.value, 0)))" />
               </div>
-              <input type="range" min="${sliderMin}" max="${sliderMax}" step="0.05" value="${Math.min(sliderMax, Math.max(sliderMin, rec.sellingPrice))}" style="margin-bottom:14px;" oninput="updateRec('sellingPrice', parseFloat(this.value))" />
-              <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted); margin-bottom:8px;">Dynamic Presets (Live From True Unit Cost ${fmt(m.trueUnitCost)})</div>
-              <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
-                ${m.presets.map(pr => `
-                  <button class="btn btn-sm ${Math.abs(rec.sellingPrice - pr.price) < 0.03 ? 'btn-primary' : ''}" style="flex-direction:column; gap:2px; padding:9px 8px;" onclick="updateRec('sellingPrice', ${pr.price})">
-                    <span style="font-size:0.7rem; opacity:0.9;">${pr.label} (${pr.sub})</span>
-                    <span class="num" style="font-size:0.96rem; font-weight:800;">${fmt(pr.price)}</span>
-                  </button>
-                `).join('')}
-              </div>
+              <input type="range" min="${sliderMin}" max="${sliderMax}" step="0.05" value="${Math.min(sliderMax, Math.max(sliderMin, rec.sellingPrice))}" style="margin-bottom:14px;" oninput="onPriceSliderInput(this.value)" onchange="saveState()" />
+              <div id="rec-presets-slot">${renderRecipePresetsHtml(rec, m)}</div>
             </div>
 
-            <div class="wage-hero ${wageTone.cls}">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-                <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">True Effective Hourly Wage</span>
-                <span class="pill" style="background:rgba(255,255,255,0.92); color:inherit; border-color:currentColor;">${wageTone.label}</span>
-              </div>
-              <div class="num" style="font-size:2.2rem; font-weight:800; line-height:1.05;">${fmt(m.effectiveHourlyWage)}<span style="font-size:1rem; font-weight:500;"> / hr</span></div>
-              <div class="gauge-track"><div class="gauge-fill" style="width:${gaugePct}%; background:${wageTone.color};"></div></div>
-              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; font-size:0.78rem; margin-top:10px;">
-                <div><div>True Unit Cost</div><strong class="num">${fmt(m.trueUnitCost)}</strong></div>
-                <div><div>Net Profit/Batch</div><strong class="num">${fmt(m.pureProfitBatch)}</strong></div>
-                <div><div>Net Margin</div><strong class="num">${m.marginPct.toFixed(1)}%</strong></div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-                <h3 style="font-size:1.08rem;">Revenue & Cost Breakdown</h3>
-                <button class="btn btn-sm" onclick="copyRealityCheck()">${ICONS.copy} Copy Reality Check</button>
-              </div>
-              <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap; justify-content:center;">
-                ${buildDonutSvg(donutSegs, 'Unit Cost', fmt(m.trueUnitCost))}
-                <div style="flex:1; min-width:170px; display:flex; flex-direction:column; gap:7px; font-size:0.82rem;">
-                  ${donutSegs.map(seg => `
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <span style="display:inline-flex; align-items:center; gap:7px;"><span style="width:10px;height:10px;border-radius:3px;background:${seg.color};display:inline-block;"></span>${seg.label}</span>
-                      <span class="num"><strong>${fmt(seg.val)}</strong> <span style="color:var(--ink-muted); font-size:0.74rem;">(${((seg.val / donutTotal) * 100).toFixed(0)}%)</span></span>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
+            <div id="rec-output-slot" style="display:flex; flex-direction:column; gap:16px;">
+              ${renderRecipeLiveCardsHtml(rec, m)}
             </div>
 
             <div class="card">
@@ -2520,10 +2612,10 @@
                 <button class="advisor-chip ${advisorTopic==='wholesale'?'active':''}" onclick="advisorTopic='wholesale';renderApp();">Lowest safe wholesale price?</button>
               </div>
               <div style="display:flex; gap:8px; margin-top:10px;">
-                <input type="text" class="input" placeholder="Ask custom: e.g. 'stall fee 90' or 'profit 800'..." value="${esc(advisorCustomInput)}" oninput="advisorCustomInput=this.value" onkeydown="if(event.key==='Enter')runCustomAdvisor()" />
+                <input data-fk="advisor-input" type="text" class="input" placeholder="Ask custom: e.g. 'stall fee 90' or 'profit 800'..." value="${esc(advisorCustomInput)}" oninput="advisorCustomInput=this.value" onkeydown="if(event.key==='Enter')runCustomAdvisor()" />
                 <button class="btn btn-primary btn-sm" onclick="runCustomAdvisor()">Ask</button>
               </div>
-              <div class="advisor-answer">${evaluateAdvisor(rec, m)}</div>
+              <div id="rec-advisor-answer" class="advisor-answer">${evaluateAdvisor(rec, m)}</div>
             </div>
           </div>
         </div>
@@ -2676,7 +2768,7 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; align-items:center;">
-          <input type="text" class="input" style="max-width:260px;" placeholder="Search butter, flour, eggs..." value="${esc(pantrySearch)}" oninput="pantrySearch=this.value; renderApp();" />
+          <input data-fk="pantry-search" type="text" class="input" style="max-width:260px;" placeholder="Search butter, flour, eggs..." value="${esc(pantrySearch)}" oninput="pantrySearch=this.value; renderApp();" />
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             ${['All', ...PANTRY_CATS].map(c => `<button class="btn btn-sm ${pantryCatFilter === c ? 'btn-primary' : ''}" onclick="pantryCatFilter='${c}'; renderApp();">${c}</button>`).join('')}
           </div>
@@ -2705,7 +2797,7 @@
           </table>
         </div>
 
-        <div class="mobile-only" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="mobile-stack">
           ${filtered.map(p => `
             <div class="card" style="padding:14px;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
@@ -2918,12 +3010,8 @@
       return { lineCalcs, projectedRev, totalMarketCosts, netTakeHome, overhead, groceryTotal, grouped, sellPct: Math.round(sellPct * 100) };
     }
 
-    function renderTabMarket() {
-      const mk = state.market;
-      const d = computeMarket();
-      const pro = isProActive();
-
-      const statusBanner = d.projectedRev < d.totalMarketCosts
+    function renderMarketBannerHtml(d) {
+      return d.projectedRev < d.totalMarketCosts
         ? `
           <div class="alert-banner alert-crimson" style="margin-bottom:16px;">
             ${ICONS.alert}
@@ -2936,6 +3024,62 @@
             <span><strong>PROFITABLE PROJECTION:</strong> Safety cushion of <span class="num">+${fmt(d.netTakeHome)}</span> above your <span class="num">${fmt(d.totalMarketCosts)}</span> break-even point at ${d.sellPct}% sell-through.</span>
           </div>
         `;
+    }
+
+    function renderMarketKpiHtml(d) {
+      return `
+        <div class="kpi-grid cols-4">
+          <div class="kpi-card"><div class="kpi-label">Projected Revenue</div><div class="kpi-val num">${fmt(d.projectedRev)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Market Costs</div><div class="kpi-val num" style="color:var(--brand);">${fmt(d.totalMarketCosts)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Net Take-Home</div><div class="kpi-val num" style="color:${d.netTakeHome >= 0 ? 'var(--sage)' : 'var(--crimson)'};">${fmt(d.netTakeHome)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Est. Grocery Spend</div><div class="kpi-val num">${fmt(d.groceryTotal)}</div></div>
+        </div>
+      `;
+    }
+
+    function renderMarketLineupHtml(d) {
+      return d.lineCalcs.map(lc => `
+        <div class="m-stack-card">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select class="select" style="flex:1;" onchange="updateMarketLine(${lc.idx}, 'recipeId', this.value)">
+              ${state.recipes.map(r => `<option value="${r.id}" ${r.id === lc.rec.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
+            </select>
+            <button class="btn btn-icon btn-danger" style="width:40px; height:40px;" onclick="removeMarketLine(${lc.idx})">${ICONS.trash}</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div class="stepper">
+              <button onclick="updateMarketLine(${lc.idx}, 'batches', Math.max(0.5, Number((${lc.batches}-0.5).toFixed(1))))">−</button>
+              <span class="num">${lc.batches}x</span>
+              <button onclick="updateMarketLine(${lc.idx}, 'batches', Number((${lc.batches}+0.5).toFixed(1)))">+</button>
+            </div>
+            <div class="num" style="font-size:0.84rem; font-weight:700;">
+              Bake ${lc.totalUnits} · Sell ~${lc.expectedSold} = <span style="color:var(--sage);">${fmt(lc.itemProjRev)}</span>
+            </div>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:0.78rem; font-weight:700; color:var(--ink);">
+            Break-Even Units: <span class="num" style="color:var(--brand);">${lc.breakEvenUnits} of ${lc.totalUnits} ${esc(lc.rec.yieldUnit)}</span> needed to cover batch cost + stall share
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function onMarketSliderInput(val) {
+      state.market.sellThroughPct = parseInt(val, 10);
+      const d = computeMarket();
+      const pctEl = document.getElementById('mkt-sell-pct');
+      if (pctEl) pctEl.textContent = `${state.market.sellThroughPct}%`;
+      const bEl = document.getElementById('mkt-banner-slot');
+      if (bEl) bEl.innerHTML = renderMarketBannerHtml(d);
+      const kEl = document.getElementById('mkt-kpi-slot');
+      if (kEl) kEl.innerHTML = renderMarketKpiHtml(d);
+      const lEl = document.getElementById('mkt-lineup-slot');
+      if (lEl) lEl.innerHTML = renderMarketLineupHtml(d);
+    }
+
+    function renderTabMarket() {
+      const mk = state.market;
+      const d = computeMarket();
+      const pro = isProActive();
 
       return `
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
@@ -2946,31 +3090,25 @@
           <button class="btn btn-primary btn-sm" onclick="printMarketShopping()">${ICONS.print} Print Clean Shopping List ${!pro ? `${ICONS.lock} Pro` : ''}</button>
         </div>
 
-        ${statusBanner}
-
-        <div class="kpi-grid cols-4">
-          <div class="kpi-card"><div class="kpi-label">Projected Revenue</div><div class="kpi-val num">${fmt(d.projectedRev)}</div></div>
-          <div class="kpi-card"><div class="kpi-label">Total Market Costs</div><div class="kpi-val num" style="color:var(--brand);">${fmt(d.totalMarketCosts)}</div></div>
-          <div class="kpi-card"><div class="kpi-label">Net Take-Home</div><div class="kpi-val num" style="color:${d.netTakeHome >= 0 ? 'var(--sage)' : 'var(--crimson)'};">${fmt(d.netTakeHome)}</div></div>
-          <div class="kpi-card"><div class="kpi-label">Est. Grocery Spend</div><div class="kpi-val num">${fmt(d.groceryTotal)}</div></div>
-        </div>
+        <div id="mkt-banner-slot">${renderMarketBannerHtml(d)}</div>
+        <div id="mkt-kpi-slot">${renderMarketKpiHtml(d)}</div>
 
         <div class="grid-2col left-narrow">
           <div style="display:flex; flex-direction:column; gap:16px;">
             <div class="card">
               <h3 style="font-size:1.08rem; margin-bottom:12px;">Market Overhead & Sell-Through</h3>
-              <div style="margin-bottom:12px;"><label class="field-label">Event Name</label><input type="text" class="input" value="${esc(mk.eventName)}" oninput="state.market.eventName=this.value; saveState(); renderApp();" /></div>
+              <div style="margin-bottom:12px;"><label class="field-label">Event Name</label><input data-fk="mkt-event" type="text" class="input" value="${esc(mk.eventName)}" oninput="state.market.eventName=this.value; saveState(); renderApp();" /></div>
               <div class="grid-fields" style="margin-bottom:14px;">
-                <div><label class="field-label">Stall Fee</label><input type="number" inputmode="decimal" min="0" class="input num" value="${mk.boothFee}" oninput="state.market.boothFee=Math.max(0,safeNum(this.value,0)); saveState(); renderApp();" /></div>
-                <div><label class="field-label">Travel / Fuel</label><input type="number" inputmode="decimal" min="0" class="input num" value="${mk.travelGas}" oninput="state.market.travelGas=Math.max(0,safeNum(this.value,0)); saveState(); renderApp();" /></div>
-                <div><label class="field-label">Helper Wage</label><input type="number" inputmode="decimal" min="0" class="input num" value="${mk.helperWage}" oninput="state.market.helperWage=Math.max(0,safeNum(this.value,0)); saveState(); renderApp();" /></div>
+                <div><label class="field-label">Stall Fee</label><input data-fk="mkt-booth" type="number" inputmode="decimal" min="0" class="input num" value="${mk.boothFee}" oninput="state.market.boothFee=Math.max(0,safeNum(this.value,0)); saveState(); renderApp();" /></div>
+                <div><label class="field-label">Travel / Fuel</label><input data-fk="mkt-travel" type="number" inputmode="decimal" min="0" class="input num" value="${mk.travelGas}" oninput="state.market.travelGas=Math.max(0,safeNum(this.value,0)); saveState(); renderApp();" /></div>
+                <div><label class="field-label">Helper Wage</label><input data-fk="mkt-helper" type="number" inputmode="decimal" min="0" class="input num" value="${mk.helperWage}" oninput="state.market.helperWage=Math.max(0,safeNum(this.value,0)); saveState(); renderApp();" /></div>
               </div>
               <div class="summary-surface" style="padding:12px 14px;">
                 <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700; margin-bottom:6px;">
                   <span>Sell-Through %</span>
-                  <span class="num" style="color:var(--brand);">${mk.sellThroughPct}%</span>
+                  <span id="mkt-sell-pct" class="num" style="color:var(--brand);">${mk.sellThroughPct}%</span>
                 </div>
-                <input type="range" min="50" max="100" step="5" value="${mk.sellThroughPct}" oninput="state.market.sellThroughPct=parseInt(this.value,10); saveState(); renderApp();" />
+                <input type="range" min="50" max="100" step="5" value="${mk.sellThroughPct}" oninput="onMarketSliderInput(this.value)" onchange="saveState()" />
               </div>
             </div>
 
@@ -2979,30 +3117,8 @@
                 <h3 style="font-size:1.08rem;">Bake Lineup & Break-Even Units</h3>
                 <button class="btn btn-sm btn-primary" onclick="addMarketLine()">${ICONS.plus} Add Recipe</button>
               </div>
-              <div style="display:flex; flex-direction:column; gap:12px;">
-                ${d.lineCalcs.map(lc => `
-                  <div class="m-stack-card">
-                    <div style="display:flex; gap:8px; align-items:center;">
-                      <select class="select" style="flex:1;" onchange="updateMarketLine(${lc.idx}, 'recipeId', this.value)">
-                        ${state.recipes.map(r => `<option value="${r.id}" ${r.id === lc.rec.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
-                      </select>
-                      <button class="btn btn-icon btn-danger" style="width:40px; height:40px;" onclick="removeMarketLine(${lc.idx})">${ICONS.trash}</button>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                      <div class="stepper">
-                        <button onclick="updateMarketLine(${lc.idx}, 'batches', Math.max(0.5, Number((${lc.batches}-0.5).toFixed(1))))">−</button>
-                        <span class="num">${lc.batches}x</span>
-                        <button onclick="updateMarketLine(${lc.idx}, 'batches', Number((${lc.batches}+0.5).toFixed(1)))">+</button>
-                      </div>
-                      <div class="num" style="font-size:0.84rem; font-weight:700;">
-                        Bake ${lc.totalUnits} · Sell ~${lc.expectedSold} = <span style="color:var(--sage);">${fmt(lc.itemProjRev)}</span>
-                      </div>
-                    </div>
-                    <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:0.78rem; font-weight:700; color:var(--ink);">
-                      Break-Even Units: <span class="num" style="color:var(--brand);">${lc.breakEvenUnits} of ${lc.totalUnits} ${esc(lc.rec.yieldUnit)}</span> needed to cover batch cost + stall share
-                    </div>
-                  </div>
-                `).join('')}
+              <div id="mkt-lineup-slot" style="display:flex; flex-direction:column; gap:12px;">
+                ${renderMarketLineupHtml(d)}
               </div>
             </div>
           </div>
@@ -3166,9 +3282,9 @@
               </div>
             </div>
             <div class="grid-fields">
-              <div><label class="field-label">Bakery Name</label><input type="text" class="input" value="${esc(state.business.name)}" oninput="state.business.name=this.value; saveState(); renderApp();" /></div>
-              <div><label class="field-label">Address / City</label><input type="text" class="input" value="${esc(state.business.address)}" oninput="state.business.address=this.value; saveState(); renderApp();" /></div>
-              <div><label class="field-label">Net Weight (blank = auto)</label><input type="text" class="input num" placeholder="Auto: ${Math.round(m.edibleGrams)} g" value="${esc(cfg.customNetWeight || '')}" oninput="updateLabel('customNetWeight', this.value)" /></div>
+              <div><label class="field-label">Bakery Name</label><input data-fk="lbl-biz-name" type="text" class="input" value="${esc(state.business.name)}" oninput="state.business.name=this.value; saveState(); renderApp();" /></div>
+              <div><label class="field-label">Address / City</label><input data-fk="lbl-biz-addr" type="text" class="input" value="${esc(state.business.address)}" oninput="state.business.address=this.value; saveState(); renderApp();" /></div>
+              <div><label class="field-label">Net Weight (blank = auto)</label><input data-fk="lbl-netwt" type="text" class="input num" placeholder="Auto: ${Math.round(m.edibleGrams)} g" value="${esc(cfg.customNetWeight || '')}" oninput="updateLabel('customNetWeight', this.value)" /></div>
               <div><label class="field-label">Best Before Date</label><input type="date" class="input num" value="${esc(cfg.bestBefore)}" onchange="updateLabel('bestBefore', this.value)" /></div>
             </div>
             <div>
@@ -3181,7 +3297,7 @@
             </div>
             <div>
               <label class="field-label">Home Kitchen Disclaimer</label>
-              <input type="text" class="input" value="${esc(cfg.homeDisclaimer)}" oninput="updateLabel('homeDisclaimer', this.value)" />
+              <input data-fk="lbl-disclaimer" type="text" class="input" value="${esc(cfg.homeDisclaimer)}" oninput="updateLabel('homeDisclaimer', this.value)" />
             </div>
             <div>
               <label class="field-label">May Contain Traces Of</label>
@@ -3198,6 +3314,7 @@
             </div>
 
             <div class="alert-banner alert-amber" style="flex-direction:column; gap:12px;">
+              ${cfg.complianceMode === 'nz' ? `<div style="font-size:0.78rem; font-weight:500; line-height:1.45;"><strong>NZ PEAL Drafting Reminder:</strong> Under NZ PEAL rules, name specific nuts (e.g. almonds, walnuts) instead of generic &ldquo;tree nuts&rdquo; and verify all compound sub-ingredients before selling.</div>` : ''}
               <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-weight:600; line-height:1.45;">
                 <input type="checkbox" ${cfg.legalConfirmed ? 'checked' : ''} onchange="updateLabel('legalConfirmed', this.checked)" style="width:20px; height:20px; margin-top:2px; flex-shrink:0; accent-color:var(--brand);" />
                 <span>I have verified every ingredient, sub-ingredient, allergen, and local food-safety law before printing.</span>
@@ -3322,9 +3439,9 @@
         <div class="grid-2col left-narrow" style="margin-bottom:24px;">
           <div class="card" style="display:flex; flex-direction:column; gap:12px;">
             <div class="grid-fields">
-              <div><label class="field-label">Customer Name</label><input type="text" class="input" value="${esc(q.customerName)}" oninput="updateQuote('customerName', this.value)" /></div>
-              <div><label class="field-label">Contact / Email</label><input type="text" class="input" value="${esc(q.customerContact)}" oninput="updateQuote('customerContact', this.value)" /></div>
-              <div><label class="field-label">Quote #</label><input type="text" class="input num" value="${esc(q.quoteNo)}" oninput="updateQuote('quoteNo', this.value)" /></div>
+              <div><label class="field-label">Customer Name</label><input data-fk="q-cust-name" type="text" class="input" value="${esc(q.customerName)}" oninput="updateQuote('customerName', this.value)" /></div>
+              <div><label class="field-label">Contact / Email</label><input data-fk="q-cust-contact" type="text" class="input" value="${esc(q.customerContact)}" oninput="updateQuote('customerContact', this.value)" /></div>
+              <div><label class="field-label">Quote #</label><input data-fk="q-no" type="text" class="input num" value="${esc(q.quoteNo)}" oninput="updateQuote('quoteNo', this.value)" /></div>
               <div><label class="field-label">Pickup Date</label><input type="date" class="input num" value="${esc(q.pickupDate)}" onchange="updateQuote('pickupDate', this.value)" /></div>
             </div>
 
@@ -3341,12 +3458,12 @@
                 ${(q.items || []).map((item, idx) => `
                   <div class="m-stack-card">
                     <div style="display:flex; gap:8px; align-items:center;">
-                      <input type="text" class="input" style="flex:1;" value="${esc(item.description)}" oninput="updateQuoteItem(${idx},'description',this.value)" />
+                      <input data-fk="q-item-desc-${idx}" type="text" class="input" style="flex:1;" value="${esc(item.description)}" oninput="updateQuoteItem(${idx},'description',this.value)" />
                       <button class="btn btn-icon btn-danger" style="width:40px; height:40px;" onclick="removeQuoteItem(${idx})">${ICONS.trash}</button>
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                      <div><label class="field-label">Qty</label><input type="number" inputmode="decimal" min="1" class="input num" value="${item.qty}" oninput="updateQuoteItem(${idx},'qty',Math.max(0,safeNum(this.value,0)))" /></div>
-                      <div><label class="field-label">Unit Price (${getCurrencySym()})</label><input type="number" inputmode="decimal" step="0.25" min="0" class="input num" value="${item.unitPrice}" oninput="updateQuoteItem(${idx},'unitPrice',Math.max(0,safeNum(this.value,0)))" /></div>
+                      <div><label class="field-label">Qty</label><input data-fk="q-item-qty-${idx}" type="number" inputmode="decimal" min="1" class="input num" value="${item.qty}" oninput="updateQuoteItem(${idx},'qty',Math.max(0,safeNum(this.value,0)))" /></div>
+                      <div><label class="field-label">Unit Price (${getCurrencySym()})</label><input data-fk="q-item-price-${idx}" type="number" inputmode="decimal" step="0.25" min="0" class="input num" value="${item.unitPrice}" oninput="updateQuoteItem(${idx},'unitPrice',Math.max(0,safeNum(this.value,0)))" /></div>
                     </div>
                   </div>
                 `).join('')}
@@ -3354,13 +3471,13 @@
             </div>
 
             <div class="grid-fields">
-              <div><label class="field-label">Delivery Fee</label><input type="number" inputmode="decimal" min="0" step="1" class="input num" value="${q.deliveryFee}" oninput="updateQuote('deliveryFee', Math.max(0, safeNum(this.value,0)))" /></div>
-              <div><label class="field-label">Rush Fee</label><input type="number" inputmode="decimal" min="0" step="1" class="input num" value="${q.rushFee}" oninput="updateQuote('rushFee', Math.max(0, safeNum(this.value,0)))" /></div>
-              <div><label class="field-label">Tax / GST %</label><input type="number" inputmode="decimal" min="0" max="30" step="0.5" class="input num" value="${q.taxPct}" oninput="updateQuote('taxPct', Math.max(0, Math.min(30, safeNum(this.value,0))))" /></div>
-              <div><label class="field-label">Deposit %</label><input type="number" inputmode="decimal" min="0" max="100" step="5" class="input num" value="${q.depositPct}" oninput="updateQuote('depositPct', Math.max(0, Math.min(100, safeNum(this.value,50))))" /></div>
+              <div><label class="field-label">Delivery Fee</label><input data-fk="q-delivery" type="number" inputmode="decimal" min="0" step="1" class="input num" value="${q.deliveryFee}" oninput="updateQuote('deliveryFee', Math.max(0, safeNum(this.value,0)))" /></div>
+              <div><label class="field-label">Rush Fee</label><input data-fk="q-rush" type="number" inputmode="decimal" min="0" step="1" class="input num" value="${q.rushFee}" oninput="updateQuote('rushFee', Math.max(0, safeNum(this.value,0)))" /></div>
+              <div><label class="field-label">Tax / GST %</label><input data-fk="q-tax" type="number" inputmode="decimal" min="0" max="30" step="0.5" class="input num" value="${q.taxPct}" oninput="updateQuote('taxPct', Math.max(0, Math.min(30, safeNum(this.value,0))))" /></div>
+              <div><label class="field-label">Deposit %</label><input data-fk="q-deposit" type="number" inputmode="decimal" min="0" max="100" step="5" class="input num" value="${q.depositPct}" oninput="updateQuote('depositPct', Math.max(0, Math.min(100, safeNum(this.value,50))))" /></div>
             </div>
-            <div><label class="field-label">Bakery Payment Notes</label><input type="text" class="input" value="${esc(state.business.paymentInfo)}" oninput="state.business.paymentInfo=this.value; saveState(); renderApp();" /></div>
-            <div><label class="field-label">Quote Notes</label><textarea class="textarea" oninput="updateQuote('notes', this.value)">${esc(q.notes)}</textarea></div>
+            <div><label class="field-label">Bakery Payment Notes</label><input data-fk="q-payinfo" type="text" class="input" value="${esc(state.business.paymentInfo)}" oninput="state.business.paymentInfo=this.value; saveState(); renderApp();" /></div>
+            <div><label class="field-label">Quote Notes</label><textarea data-fk="q-notes" class="textarea" oninput="updateQuote('notes', this.value)">${esc(q.notes)}</textarea></div>
             <button class="btn btn-primary btn-lg" style="width:100%;" onclick="convertQuoteToOrder()">Convert to Order ${ICONS.arrowRight}</button>
           </div>
 
@@ -3514,8 +3631,15 @@
     function triggerPrint(modeClass) {
       document.body.classList.remove('print-labels', 'print-shopping', 'print-invoice');
       document.body.classList.add(modeClass);
+      let cleaned = false;
+      const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        document.body.classList.remove(modeClass);
+      };
+      window.addEventListener('afterprint', cleanup, { once: true });
+      setTimeout(cleanup, 60000);
       window.print();
-      setTimeout(() => document.body.classList.remove(modeClass), 500);
     }
 
     /***************************************************************************
@@ -3640,7 +3764,7 @@
             <div class="sheet-handle"></div>
             <div class="modal-head"><h3>Backup & Restore</h3><button class="btn btn-icon" style="width:38px;height:38px;" onclick="closeModal()">${ICONS.close}</button></div>
             <p style="font-size:0.86rem; color:var(--ink-body); margin-bottom:14px;">All recipes, pantry prices, market plans, and orders stay 100% locally in your browser. Download a .json backup anytime to transfer between your phone and laptop.</p>
-            <div class="summary-surface" style="font-size:0.82rem; margin-bottom:16px;">Last backup: <strong class="num">${esc(last)}</strong></div>
+            <div class="summary-surface" style="font-size:0.82rem; margin-bottom:16px;">Last backup: <strong id="backup-last-ts" class="num">${esc(last)}</strong></div>
             <div style="display:flex; flex-direction:column; gap:10px;">
               <button class="btn btn-primary" style="width:100%;" onclick="downloadJsonBackup()">${ICONS.download} Download Backup (.json)</button>
               <label class="btn" style="width:100%;">Restore from Backup (.json)<input type="file" accept=".json" style="display:none;" onchange="restoreJsonBackup(event)" /></label>
@@ -3653,18 +3777,21 @@
     function downloadJsonBackup() {
       state.lastBackupAt = Date.now();
       saveState();
+      const tsEl = document.getElementById('backup-last-ts');
+      if (tsEl) tsEl.textContent = new Date(state.lastBackupAt).toLocaleString();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `pantrymargin-backup-${new Date().toISOString().split('T')[0]}.json`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast('Backup file downloaded!', 'success');
     }
 
     function restoreJsonBackup(event) {
-      const file = event.target.files?.[0];
+      const inputEl = event.target;
+      const file = inputEl.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
@@ -3677,11 +3804,23 @@
           const validRecipes = parsed.recipes.every(r => r && typeof r.id === 'string' && typeof r.name === 'string');
           if (!validPantry || !validRecipes) throw new Error('Invalid items');
 
-          state = { ...createDefaultState(), ...parsed, view: 'studio' };
+          const def = createDefaultState();
+          state = {
+            ...def,
+            ...parsed,
+            business: { ...def.business, ...(parsed.business || {}) },
+            market: { ...def.market, ...(parsed.market || {}) },
+            labelCfg: { ...def.labelCfg, ...(parsed.labelCfg || {}) },
+            quote: { ...def.quote, ...(parsed.quote || {}) },
+            orders: Array.isArray(parsed.orders) ? parsed.orders : def.orders,
+            view: 'studio'
+          };
           saveState(); closeModal(); renderApp();
           showToast('Bakery backup restored safely!', 'success');
         } catch (err) {
           showToast('Invalid backup file—please select a valid PantryMargin .json file.', 'error');
+        } finally {
+          inputEl.value = '';
         }
       };
       reader.readAsText(file);
@@ -3729,12 +3868,46 @@
      * 17. MASTER RENDER & BOOTSTRAP
      ***************************************************************************/
     function renderApp() {
-      document.getElementById('app-root').innerHTML = state.view === 'studio' ? renderStudio() : renderLanding();
+      const root = document.getElementById('app-root');
+      const ae = document.activeElement;
+      let focusState = null;
+      if (ae && root && root.contains(ae) && ae.dataset && ae.dataset.fk) {
+        let selStart = null;
+        let selEnd = null;
+        try {
+          selStart = ae.selectionStart;
+          selEnd = ae.selectionEnd;
+        } catch (e) {}
+        const rawVal = ae.value;
+        const preserveRaw = ae.type === 'number' && (rawVal === '' || rawVal.endsWith('.') || /\.\d*0$/.test(rawVal) || rawVal === '-');
+        focusState = { fk: ae.dataset.fk, selStart, selEnd, rawVal, preserveRaw };
+      }
+
+      root.innerHTML = state.view === 'studio' ? renderStudio() : renderLanding();
+
+      if (focusState) {
+        const next = root.querySelector(`[data-fk="${focusState.fk}"]`);
+        if (next) {
+          if (focusState.preserveRaw) next.value = focusState.rawVal;
+          next.focus({ preventScroll: true });
+          if (focusState.selStart !== null && typeof next.setSelectionRange === 'function') {
+            try { next.setSelectionRange(focusState.selStart, focusState.selEnd); } catch (e) {}
+          }
+        }
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       renderApp();
-      verifyStoredKeyOnStartup();
+      recheckActiveLicense(true);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') recheckActiveLicense(false);
+      });
+      window.addEventListener('focus', () => recheckActiveLicense(false));
+      window.addEventListener('online', () => recheckActiveLicense(true));
+      setInterval(() => {
+        if (document.visibilityState === 'visible') recheckActiveLicense(false);
+      }, 60000);
     });
   </script>
 </body>
